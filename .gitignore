@@ -1,0 +1,10 @@
+# 個人私密訓練紀錄與本機 Antigravity Agent 設定（不上傳公開 GitHub Pages）
+logs/
+GEMINI.md
+.agents/
+
+# 作業系統與暫存檔
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
