@@ -1,0 +1,1774 @@
+(function () {
+  const DATA = window.WORKOUT_DATA;
+  if (!DATA) return;
+
+  const LS_KEYS = {
+    logs: "workout_logs_v1",
+    customVideos: "custom_videos_v1",
+    dailyChecks: "daily_habit_checks_v1",
+    activeTab: "active_tab_v1",
+    activeDay: "active_day_v1",
+    activeSchedule: "active_schedule_v1",
+    iosBannerDismissed: "ios_install_banner_dismissed_v1"
+  };
+
+  const IS_LOCAL_FILE = window.location.protocol === "file:";
+
+  // Shared AudioContext (unlocked on user tap for iOS Safari / PWA compatibility)
+  let sharedAudioCtx = null;
+
+  function unlockAudio() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!sharedAudioCtx) {
+        sharedAudioCtx = new Ctx();
+      }
+      if (sharedAudioCtx.state === "suspended") {
+        sharedAudioCtx.resume();
+      }
+      const buffer = sharedAudioCtx.createBuffer(1, 1, 22050);
+      const src = sharedAudioCtx.createBufferSource();
+      src.buffer = buffer;
+      src.connect(sharedAudioCtx.destination);
+      src.start(0);
+    } catch (_) {
+      // Audio unavailable
+    }
+  }
+
+  // Screen Wake Lock (keeps iPhone / mobile screen awake during active timers)
+  let wakeLockSentinel = null;
+
+  function isAnyTimerRunning() {
+    return Boolean(restRunning || boxingState.running || pacerState.running);
+  }
+
+  function updateWakeLockBadge(active) {
+    const badge = document.getElementById("wakelock-status");
+    if (badge) {
+      badge.style.display = active ? "block" : "none";
+    }
+  }
+
+  async function syncWakeLock() {
+    if (!("wakeLock" in navigator) || !navigator.wakeLock) return;
+    if (isAnyTimerRunning() && document.visibilityState === "visible") {
+      if (!wakeLockSentinel) {
+        try {
+          wakeLockSentinel = await navigator.wakeLock.request("screen");
+          updateWakeLockBadge(true);
+          wakeLockSentinel.addEventListener("release", () => {
+            wakeLockSentinel = null;
+            updateWakeLockBadge(false);
+          });
+        } catch (_) {
+          updateWakeLockBadge(false);
+        }
+      }
+    } else if (wakeLockSentinel) {
+      try {
+        await wakeLockSentinel.release();
+      } catch (_) {
+        // Ignore release error
+      }
+      wakeLockSentinel = null;
+      updateWakeLockBadge(false);
+    }
+  }
+
+  async function copyTextSafe(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (_) {
+        // Fallback below
+      }
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function todayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function loadJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function saveJson(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (_) {
+      // Ignore storage quota errors
+    }
+  }
+
+  function extractYouTubeId(url) {
+    if (!url) return null;
+    const trimmed = url.trim();
+    const patterns = [
+      /[?&]v=([a-zA-Z0-9_-]{11})/,
+      /youtu\.be\/([a-zA-Z0-9_-]{11})/,
+      /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/,
+      /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/
+    ];
+    for (const pat of patterns) {
+      const m = trimmed.match(pat);
+      if (m && m[1]) return m[1];
+    }
+    return null;
+  }
+
+  function ytEmbedUrl(vidId) {
+    return `https://www.youtube.com/embed/${encodeURIComponent(vidId)}?rel=0&playsinline=1&cc_load_policy=1`;
+  }
+
+  function ytWatchUrl(vidId) {
+    return `https://www.youtube.com/watch?v=${encodeURIComponent(vidId)}`;
+  }
+
+  function ytThumbUrl(vidId) {
+    return `https://i.ytimg.com/vi/${encodeURIComponent(vidId)}/hqdefault.jpg`;
+  }
+
+  function hydrateIframes(rootEl) {
+    if (!rootEl) return;
+    rootEl.querySelectorAll("iframe[data-src]").forEach((frame) => {
+      frame.src = frame.dataset.src;
+      frame.removeAttribute("data-src");
+    });
+  }
+
+  function buildEmbedSectionHtml(entityId, title, videosObj, opts = {}) {
+    const v = videosObj || {};
+    const customVideos = loadJson(LS_KEYS.customVideos, {});
+    const savedVid = customVideos[entityId] || "";
+    const baseEmbeds = Array.isArray(v.embeds) ? v.embeds : [];
+    const embeds = savedVid
+      ? [
+          {
+            id: savedVid,
+            label: "⭐ 自訂內嵌影片",
+            author: "使用者自訂",
+            title: title
+          },
+          ...baseEmbeds
+        ]
+      : baseEmbeds;
+
+    const eager = Boolean(opts.eager);
+    const collapsible = Boolean(opts.collapsible);
+    const defaultOpen = Boolean(opts.defaultOpen);
+    const allowCustom = Boolean(opts.allowCustom);
+    const uid = "vid-" + escapeHtml(entityId);
+    const first = embeds[0] || null;
+    const shouldLoadNow = eager && (!collapsible || defaultOpen);
+
+    const switchBarHtml =
+      embeds.length > 1
+        ? `<div class="video-switch-bar">
+            ${embeds
+              .map(
+                (em, i) => `
+              <button
+                type="button"
+                class="video-switch-btn ${i === 0 ? "active" : ""}"
+                data-target="${uid}"
+                data-video-id="${escapeHtml(em.id)}"
+                data-caption="${escapeHtml((em.author ? em.author + " · " : "") + (em.title || ""))}"
+              >${escapeHtml(em.label || "教學影片 " + (i + 1))}</button>`
+              )
+              .join("")}
+          </div>`
+        : "";
+
+    const playerHtml = first
+      ? `
+        ${switchBarHtml}
+        <div class="video-caption" id="${uid}-caption">${escapeHtml(
+          (first.author ? first.author + " · " : "") + (first.title || "")
+        )}</div>
+        <div class="embed-frame-wrap">
+          ${
+            IS_LOCAL_FILE
+              ? `<a
+                  id="${uid}-local-link"
+                  class="yt-local-card"
+                  href="${ytWatchUrl(first.id)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <img id="${uid}-local-thumb" src="${ytThumbUrl(first.id)}" alt="${escapeHtml(title)}" loading="lazy" />
+                  <div class="yt-local-overlay">
+                    <span class="yt-play-badge">▶ 在 YouTube 開啟示範影片</span>
+                    <span class="yt-local-hint">本機檔案模式已避開 Error 153；使用 GitHub Pages 網址可直接站內播放</span>
+                  </div>
+                </a>`
+              : `<iframe
+                  id="${uid}-frame"
+                  ${shouldLoadNow ? `src="${ytEmbedUrl(first.id)}"` : `data-src="${ytEmbedUrl(first.id)}"`}
+                  title="${escapeHtml(title)}"
+                  frameborder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allowfullscreen
+                  loading="lazy"
+                ></iframe>`
+          }
+        </div>`
+      : `<div style="font-size:0.84rem;color:var(--text-dim);margin-top:6px;">尚未指定內嵌影片，可貼上 YouTube 網址直接嵌入。</div>`;
+
+    const linksHtml = `
+      <div class="video-links-row" style="margin-top: 10px; margin-bottom: ${allowCustom ? "8px" : "0"};">
+        ${
+          v.davidMiaoChannelSearchUrl
+            ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(v.davidMiaoChannelSearchUrl)}" target="_blank" rel="noopener noreferrer">▶ 金剛熊頻道搜尋</a>`
+            : ""
+        }
+        ${
+          v.davidMiaoYouTubeSearchUrl
+            ? `<a class="btn btn-sm btn-amber" href="${escapeHtml(v.davidMiaoYouTubeSearchUrl)}" target="_blank" rel="noopener noreferrer">YouTube 搜金剛熊</a>`
+            : ""
+        }
+        ${
+          v.scienceDemoSearchUrl
+            ? `<a class="btn btn-sm btn-secondary" href="${escapeHtml(v.scienceDemoSearchUrl)}" target="_blank" rel="noopener noreferrer">科學動作搜尋</a>`
+            : ""
+        }
+      </div>`;
+
+    const customHtml = allowCustom
+      ? `
+      <div class="custom-video-row">
+        <input type="text" class="input-custom-yt" data-ex-id="${escapeHtml(entityId)}" placeholder="想換其他影片？貼上 YouTube 網址（watch?v= / youtu.be/ / shorts/）即可覆蓋" />
+        <button type="button" class="btn btn-sm btn-secondary btn-save-yt" data-ex-id="${escapeHtml(entityId)}">套用自訂影片</button>
+        ${
+          savedVid
+            ? `<button type="button" class="btn btn-sm btn-danger btn-clear-yt" data-ex-id="${escapeHtml(entityId)}">恢復預設教學</button>`
+            : ""
+        }
+      </div>`
+      : "";
+
+    if (collapsible) {
+      return `
+        <div class="collapsible-video-wrap">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+            <button type="button" class="btn btn-sm btn-primary btn-toggle-video" data-open="${defaultOpen ? "1" : "0"}">
+              ${defaultOpen ? "▲ 收合內嵌教學影片" : "▶ 展開內嵌教學影片"}
+            </button>
+            ${embeds.length > 1 ? `<span style="font-size:0.78rem;color:var(--text-dim);">內含 ${embeds.length} 支影片可切換</span>` : ""}
+          </div>
+          <div class="video-collapse-body ${defaultOpen ? "" : "hidden"}">
+            ${playerHtml}
+            ${linksHtml}
+            ${customHtml}
+          </div>
+        </div>`;
+    }
+
+    return `
+      <div class="video-panel">
+        ${
+          v.searchHint
+            ? `<div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">🎬 <strong>內嵌動作教學（支援倍速慢放 / CC 字幕 / 全螢幕）：</strong>${escapeHtml(v.searchHint)}</div>`
+            : ""
+        }
+        ${playerHtml}
+        ${linksHtml}
+        ${customHtml}
+      </div>`;
+  }
+
+  function bindVideoWidgetEvents(rootEl, rerenderFn) {
+    if (!rootEl) return;
+
+    rootEl.querySelectorAll(".video-switch-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const bar = btn.closest(".video-switch-bar");
+        if (bar) {
+          bar.querySelectorAll(".video-switch-btn").forEach((b) => b.classList.remove("active"));
+        }
+        btn.classList.add("active");
+
+        const targetId = btn.dataset.target;
+        const vidId = btn.dataset.videoId;
+        const caption = btn.dataset.caption || "";
+        const frame = document.getElementById(targetId + "-frame");
+        const localLink = document.getElementById(targetId + "-local-link");
+        const localThumb = document.getElementById(targetId + "-local-thumb");
+        const capEl = document.getElementById(targetId + "-caption");
+        if (capEl) capEl.textContent = caption;
+        if (frame && vidId) {
+          frame.src = ytEmbedUrl(vidId);
+          frame.removeAttribute("data-src");
+        }
+        if (localLink && vidId) {
+          localLink.href = ytWatchUrl(vidId);
+        }
+        if (localThumb && vidId) {
+          localThumb.src = ytThumbUrl(vidId);
+        }
+      });
+    });
+
+    rootEl.querySelectorAll(".btn-toggle-video").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const wrap = btn.closest(".collapsible-video-wrap");
+        const body = wrap ? wrap.querySelector(".video-collapse-body") : null;
+        if (!body) return;
+        const isHidden = body.classList.toggle("hidden");
+        btn.dataset.open = isHidden ? "0" : "1";
+        btn.textContent = isHidden ? "▶ 展開內嵌教學影片" : "▲ 收合內嵌教學影片";
+        if (!isHidden) {
+          hydrateIframes(wrap);
+        }
+      });
+    });
+
+    rootEl.querySelectorAll(".btn-save-yt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const exId = btn.dataset.exId;
+        const input = rootEl.querySelector(`.input-custom-yt[data-ex-id="${exId}"]`);
+        const vidId = extractYouTubeId(input ? input.value : "");
+        if (!vidId) {
+          alert("無法辨識 YouTube 影片網址，請貼上包含 watch?v=、youtu.be/ 或 shorts/ 的完整連結。");
+          return;
+        }
+        const map = loadJson(LS_KEYS.customVideos, {});
+        map[exId] = vidId;
+        saveJson(LS_KEYS.customVideos, map);
+        if (typeof rerenderFn === "function") rerenderFn();
+      });
+    });
+
+    rootEl.querySelectorAll(".btn-clear-yt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const exId = btn.dataset.exId;
+        const map = loadJson(LS_KEYS.customVideos, {});
+        delete map[exId];
+        saveJson(LS_KEYS.customVideos, map);
+        if (typeof rerenderFn === "function") rerenderFn();
+      });
+    });
+  }
+
+  function findExerciseById(exId) {
+    for (const day of DATA.days) {
+      const found = day.exercises.find((e) => e.id === exId);
+      if (found) return { day, ex: found };
+    }
+    return null;
+  }
+
+  // Analyze whether logged workout qualifies for load progression
+  function evaluateProgression(entry) {
+    if (!entry.qualityPass) {
+      return {
+        cls: "fix",
+        text: "⚠️ 品質閘門未過：下次先維持或微降 10% 重量，優先修順 360° 呼吸與關節對位。"
+      };
+    }
+    const found = findExerciseById(entry.exerciseId);
+    const nums = (String(entry.reps || "").match(/\d+/g) || []).map(Number);
+    if (!found || nums.length === 0) {
+      return {
+        cls: "hold",
+        text: "📌 已記錄！保持下放有煞車不拖戲（1.5–2.5 秒）、底部不彈跳、向上帶爆發意圖推拉，累積滿目標次數上限後再加重。"
+      };
+    }
+    const targetNums = (String(found.ex.reps).match(/\d+/g) || []).map(Number);
+    const upperTarget = targetNums.length >= 2 ? targetNums[1] : targetNums[0] || 12;
+    const minDone = Math.min(...nums);
+    const rirNum = Number(entry.rir);
+
+    if (minDone >= upperTarget && rirNum >= 1) {
+      return {
+        cls: "up",
+        text: `🚀 品質＋次數雙達標（最低組達 ${minDone} 下且 RIR ${rirNum}）：下次建議增加 1–2.5kg（若已達居家重量上限，再啟用 3–4 秒慢離心／彈力帶破限工具）！`
+      };
+    }
+    return {
+      cls: "hold",
+      text: `✅ 訓練刺激理想！下次先用同重量嘗試把每組次數推向 ${upperTarget} 下，品質穩住再升級重量。`
+    };
+  }
+
+  // ---------------- TAB NAVIGATION ----------------
+  function switchTab(tabId, opts = {}) {
+    if (!document.getElementById("tab-" + tabId)) return;
+    if (tabId !== "program") stopBoxingTimer();
+    let activeNavBtn = null;
+    document.querySelectorAll(".nav-tab").forEach((btn) => {
+      const isActive = btn.dataset.tab === tabId;
+      btn.classList.toggle("active", isActive);
+      if (isActive) activeNavBtn = btn;
+    });
+    if (activeNavBtn && typeof activeNavBtn.scrollIntoView === "function") {
+      activeNavBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+    document.querySelectorAll(".bottom-nav-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.tab === tabId);
+    });
+    document.querySelectorAll(".tab-panel").forEach((panel) => {
+      panel.classList.toggle("active", panel.id === "tab-" + tabId);
+    });
+    saveJson(LS_KEYS.activeTab, tabId);
+    if (opts.scrollTop) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  function initNavigation() {
+    document.getElementById("btn-dm-channel").href = DATA.meta.channelUrl;
+    document.getElementById("btn-dm-playlists").href = DATA.meta.playlistsUrl;
+
+    document.querySelectorAll(".nav-tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    document.querySelectorAll(".bottom-nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab, { scrollTop: true }));
+    });
+    document.querySelectorAll("[data-goto-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.gotoTab, { scrollTop: true }));
+    });
+
+    const hashTab = (window.location.hash || "").replace(/^#/, "");
+    const savedTab = loadJson(LS_KEYS.activeTab, "overview");
+    const initialTab = document.getElementById("tab-" + hashTab) ? hashTab : savedTab;
+    if (document.getElementById("tab-" + initialTab)) {
+      switchTab(initialTab);
+    }
+
+    window.addEventListener("hashchange", () => {
+      const next = (window.location.hash || "").replace(/^#/, "");
+      if (next && document.getElementById("tab-" + next)) {
+        switchTab(next, { scrollTop: true });
+      }
+    });
+  }
+
+  // ---------------- TAB 1: OVERVIEW ----------------
+  function renderOverview() {
+    const weeklyGrid = document.getElementById("weekly-overview-grid");
+    weeklyGrid.innerHTML = DATA.meta.weeklySplitOverview
+      .map((item) => {
+        const isRest = item.code === "REST";
+        const isBoxing = item.code === "BOXING";
+        const dayIndex = DATA.days.findIndex((d) => d.code === item.code);
+        return `
+          <div class="week-day-card ${!isRest ? "clickable" : ""}" ${
+          !isRest && dayIndex >= 0 ? `data-jump-day="${escapeHtml(DATA.days[dayIndex].id)}"` : ""
+        }>
+            <div class="week-day-top">
+              <span class="week-day-name">${escapeHtml(item.day)}</span>
+              <span class="week-code ${isRest ? "rest" : isBoxing ? "boxing" : ""}">${escapeHtml(item.code)}</span>
+            </div>
+            <div class="week-label">${escapeHtml(item.label)}</div>
+            <div class="week-extra">⏱ ${escapeHtml(item.duration)}<br/>✨ ${escapeHtml(item.extra)}</div>
+          </div>
+        `;
+      })
+      .join("");
+
+    weeklyGrid.querySelectorAll("[data-jump-day]").forEach((el) => {
+      el.addEventListener("click", () => {
+        switchTab("program");
+        renderDayDetail(el.dataset.jumpDay);
+      });
+    });
+
+    const prinGrid = document.getElementById("principles-grid");
+    prinGrid.innerHTML = DATA.corePrinciples
+      .map(
+        (p) => `
+      <div class="card principle-card">
+        <div class="pill pill-emerald">${escapeHtml(p.badge)}</div>
+        <h3>${escapeHtml(p.title)}</h3>
+        <p class="principle-summary">${escapeHtml(p.summary)}</p>
+        <ul class="clean-ul">
+          ${p.points.map((pt) => `<li>${escapeHtml(pt)}</li>`).join("")}
+        </ul>
+        ${buildEmbedSectionHtml(p.id, p.title, p.videos, {
+          eager: true,
+          collapsible: true,
+          defaultOpen: false,
+          allowCustom: false
+        })}
+      </div>
+    `
+      )
+      .join("");
+    bindVideoWidgetEvents(prinGrid, renderOverview);
+  }
+
+  // ---------------- TAB 2: SCHEDULE ----------------
+  function renderSchedule(planId) {
+    document.getElementById("schedule-summary-text").textContent = DATA.schedule.summary;
+    const tabsEl = document.getElementById("schedule-plan-tabs");
+    const activeId = planId || loadJson(LS_KEYS.activeSchedule, DATA.schedule.plans[0].id);
+
+    tabsEl.innerHTML = DATA.schedule.plans
+      .map(
+        (pl) => `
+      <button class="subtab-btn ${pl.id === activeId ? "active" : ""}" data-plan-id="${escapeHtml(pl.id)}">
+        ${escapeHtml(pl.name.split("｜")[0])} · ${escapeHtml(pl.badge)}
+      </button>
+    `
+      )
+      .join("");
+
+    tabsEl.querySelectorAll(".subtab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        saveJson(LS_KEYS.activeSchedule, btn.dataset.planId);
+        renderSchedule(btn.dataset.planId);
+      });
+    });
+
+    const plan = DATA.schedule.plans.find((p) => p.id === activeId) || DATA.schedule.plans[0];
+    document.getElementById("schedule-plan-content").innerHTML = `
+      <div class="card">
+        <div class="pill pill-amber">${escapeHtml(plan.badge)}</div>
+        <h3 style="margin: 4px 0 8px;">${escapeHtml(plan.name)}</h3>
+        <p style="color: var(--text-muted); margin-top: 0;">${escapeHtml(plan.whyBest)}</p>
+        <div class="timeline-list">
+          ${plan.items
+            .map(
+              (it) => `
+            <div class="timeline-item">
+              <div>
+                <div class="timeline-time">${escapeHtml(it.time)}</div>
+                <div class="timeline-phase">${escapeHtml(it.phase)}</div>
+              </div>
+              <div class="timeline-body">
+                <h4>${escapeHtml(it.title)}</h4>
+                <p>${escapeHtml(it.detail)}</p>
+              </div>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
+    `;
+
+    document.getElementById("schedule-rules-grid").innerHTML = DATA.schedule.fiveRules
+      .map(
+        (r) => `
+      <div class="card rule-box">
+        <h4>${escapeHtml(r.title)}</h4>
+        <p>${escapeHtml(r.detail)}</p>
+      </div>
+    `
+      )
+      .join("");
+  }
+
+  // ---------------- BOXING HIIT TIMER STATE ----------------
+  const BOXING_MODES = {
+    explosive20: { label: "爆發衝刺 20s 動 / 30s 休（10 回合）", work: 20, rest: 30, rounds: 10 },
+    explosive30: { label: "進階爆發 30s 動 / 30s 休（10 回合）", work: 30, rest: 30, rounds: 10 },
+    cardio45: { label: "影片同步 45s 動 / 10s 休（12 回合）", work: 45, rest: 10, rounds: 12 }
+  };
+
+  const BOXING_COMBOS = [
+    "1-2 刺拳 ＋ 後手直拳（後腳掌蹬地轉髖，短促吐氣「嘶！」）",
+    "1-2-3 刺拳 ＋ 直拳 ＋ 前手平勾拳（胸椎旋轉，收拳立刻沉肩）",
+    "下潛閃躲 ＋ 2-3 反擊（微屈髖不圓腰，手肘微彎留 5–10° 防超伸）",
+    "1-1-2 雙刺拳試探 ＋ 重砲直拳（前鋸肌送拳，肋骨不外翻）",
+    "5-2 前手上勾 ＋ 後手直拳（由下往上蹬髖發力，護住下巴）"
+  ];
+
+  let boxingInterval = null;
+  let boxingPhaseEndMs = 0;
+  let boxingState = {
+    mode: "explosive20",
+    running: false,
+    phase: "ready", // ready | work | rest | done
+    secLeft: 20,
+    round: 1
+  };
+
+  function stopBoxingTimer() {
+    if (boxingInterval) {
+      clearInterval(boxingInterval);
+      boxingInterval = null;
+    }
+    boxingState.running = false;
+    boxingPhaseEndMs = 0;
+    syncWakeLock();
+  }
+
+  function updateBoxingTimerUI() {
+    const mode = BOXING_MODES[boxingState.mode];
+    const phaseEl = document.getElementById("hiit-phase-badge");
+    const clockEl = document.getElementById("hiit-countdown");
+    const roundEl = document.getElementById("hiit-round-text");
+    const comboEl = document.getElementById("hiit-combo-title");
+    const tipEl = document.getElementById("hiit-combo-tip");
+    const startBtn = document.getElementById("btn-hiit-start");
+    if (!phaseEl || !clockEl) return;
+
+    const mm = String(Math.floor(boxingState.secLeft / 60)).padStart(2, "0");
+    const ss = String(boxingState.secLeft % 60).padStart(2, "0");
+    clockEl.textContent = `${mm}:${ss}`;
+    roundEl.textContent = `回合 ${boxingState.round} / ${mode.rounds}`;
+    startBtn.textContent = boxingState.running ? "暫停" : boxingState.phase === "done" ? "重新開始" : "開始回合";
+
+    phaseEl.classList.remove("work", "rest");
+    if (boxingState.phase === "work") {
+      phaseEl.classList.add("work");
+      phaseEl.textContent = "🔥 全力爆發衝刺";
+      comboEl.textContent = BOXING_COMBOS[(boxingState.round - 1) % BOXING_COMBOS.length];
+      tipEl.textContent = "全力維持初速度，每記出拳配合短促嘴吐氣「嘶！」，手肘微彎不鎖死。";
+    } else if (boxingState.phase === "rest") {
+      phaseEl.classList.add("rest");
+      phaseEl.textContent = "🌬️ 積極恢復呼吸";
+      comboEl.textContent = "雙肩下沉甩手 ＋ 輕微前後腳彈步";
+      tipEl.textContent = "鼻吸 3 秒、嘴慢吐 4 秒回補 ATP-CP 能量，下一回合準備！";
+    } else if (boxingState.phase === "done") {
+      phaseEl.classList.add("rest");
+      phaseEl.textContent = "✅ 全部回合完成";
+      comboEl.textContent = "恭喜完成！趁體溫高直接接 10 分鐘髖骨盆專項";
+      tipEl.textContent = "別忘了在下方快速紀錄完成回合數與體感 RIR。";
+    } else {
+      phaseEl.textContent = "準備就緒";
+      comboEl.textContent = BOXING_COMBOS[0];
+      tipEl.textContent = "先確認空手無負重、足底三點踩穩、肋骨下沉不聳肩。";
+    }
+  }
+
+  function tickBoxingTimer() {
+    if (!boxingState.running) return;
+    const mode = BOXING_MODES[boxingState.mode];
+    const remaining = Math.ceil((boxingPhaseEndMs - Date.now()) / 1000);
+    boxingState.secLeft = Math.max(0, remaining);
+    if (boxingState.secLeft <= 0) {
+      if (boxingState.phase === "work") {
+        if (boxingState.round >= mode.rounds) {
+          stopBoxingTimer();
+          boxingState.phase = "done";
+          boxingState.secLeft = 0;
+          playTone(1046, 0.55);
+        } else {
+          boxingState.phase = "rest";
+          boxingState.secLeft = mode.rest;
+          boxingPhaseEndMs = Date.now() + mode.rest * 1000;
+          playTone(440, 0.35);
+        }
+      } else if (boxingState.phase === "rest") {
+        boxingState.round += 1;
+        boxingState.phase = "work";
+        boxingState.secLeft = mode.work;
+        boxingPhaseEndMs = Date.now() + mode.work * 1000;
+        playTone(880, 0.4);
+      }
+    }
+    updateBoxingTimerUI();
+  }
+
+  function buildBoxingExtrasHtml(day) {
+    if (day.code !== "BOXING") return "";
+    const rev = day.boxingReview;
+    const rules = day.boxingBiomechanics || [];
+    const mode = BOXING_MODES[boxingState.mode];
+
+    return `
+      ${
+        rev
+          ? `<div class="card boxing-review-card">
+              <div class="pill pill-rose">科學強度審查報告</div>
+              <h3 style="margin: 2px 0 6px;">${escapeHtml(rev.title)}</h3>
+              <p style="margin: 0; font-weight: 700; color: var(--amber);">${escapeHtml(rev.verdict)}</p>
+              <div class="boxing-review-grid">
+                <div class="boxing-review-box">
+                  <h4 style="color: var(--emerald);">✅ 居家優勢（為何值得保留）</h4>
+                  <ul class="clean-ul" style="margin-bottom:0;">
+                    ${rev.pros.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}
+                  </ul>
+                </div>
+                <div class="boxing-review-box">
+                  <h4 style="color: var(--rose);">⚠️ 爆發力生理落差</h4>
+                  <ul class="clean-ul" style="margin-bottom:0;">
+                    ${rev.gap.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}
+                  </ul>
+                </div>
+              </div>
+              <p style="margin: 12px 0 0; font-size: 0.9rem; color: var(--text-muted);">
+                <strong style="color: var(--sky);">💡 最佳化雙模式解方：</strong>${escapeHtml(rev.solution)}
+              </p>
+            </div>`
+          : ""
+      }
+
+      <div class="card hiit-timer-card" id="boxing-hiit-widget">
+        <div class="pill pill-amber">互動間歇計時器 · 模式 B</div>
+        <h3 style="margin: 2px 0 6px;">🥊 爆發力拳擊 HIIT 計時器（ATP-CP 真爆發衝刺）</h3>
+        <div class="hiit-mode-bar">
+          ${Object.entries(BOXING_MODES)
+            .map(
+              ([key, cfg]) => `
+            <button type="button" class="hiit-mode-btn ${boxingState.mode === key ? "active" : ""}" data-hiit-mode="${key}">
+              ${escapeHtml(cfg.label)}
+            </button>`
+            )
+            .join("")}
+        </div>
+        <div class="hiit-display-grid">
+          <div class="hiit-clock-box">
+            <div class="hiit-phase-badge" id="hiit-phase-badge">準備就緒</div>
+            <div class="hiit-countdown" id="hiit-countdown">00:${String(mode.work).padStart(2, "0")}</div>
+            <div class="hiit-round-text" id="hiit-round-text">回合 1 / ${mode.rounds}</div>
+            <div style="display:flex;gap:8px;justify-content:center;margin-top:10px;">
+              <button type="button" class="btn btn-sm btn-primary" id="btn-hiit-start">開始回合</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-hiit-reset">重設</button>
+            </div>
+          </div>
+          <div class="hiit-combo-box">
+            <div style="font-size:0.78rem;color:var(--text-dim);font-weight:700;">當前回合出拳焦點</div>
+            <div class="hiit-combo-title" id="hiit-combo-title">${escapeHtml(BOXING_COMBOS[0])}</div>
+            <p style="margin:0;font-size:0.88rem;color:var(--text-muted);" id="hiit-combo-tip">先確認空手無負重、足底三點踩穩、肋骨下沉不聳肩。</p>
+          </div>
+        </div>
+      </div>
+
+      ${
+        rules.length
+          ? `<h3 class="section-title">🛡️ David Miao 拳擊生物力學 4 鐵則（護肩、護肘、鎖核心＋直接內嵌教學）</h3>
+             <div class="boxing-rules-grid" id="boxing-rules-grid">
+               ${rules
+                 .map(
+                   (r) => `
+                 <div class="boxing-rule-card">
+                   <h4>${escapeHtml(r.title)}</h4>
+                   <p style="margin: 0 0 8px; font-size: 0.88rem; color: var(--text-muted);">${escapeHtml(r.detail)}</p>
+                   ${buildEmbedSectionHtml(r.id, r.title, r.videos, {
+                     eager: true,
+                     collapsible: false,
+                     allowCustom: false
+                   })}
+                 </div>`
+                 )
+                 .join("")}
+             </div>`
+          : ""
+      }
+    `;
+  }
+
+  function initBoxingHiitTimer(container) {
+    const widget = container.querySelector("#boxing-hiit-widget");
+    if (!widget) return;
+
+    widget.querySelectorAll(".hiit-mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        stopBoxingTimer();
+        boxingState.mode = btn.dataset.hiitMode;
+        boxingState.phase = "ready";
+        boxingState.round = 1;
+        boxingState.secLeft = BOXING_MODES[boxingState.mode].work;
+        widget.querySelectorAll(".hiit-mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        updateBoxingTimerUI();
+      });
+    });
+
+    const startBtn = widget.querySelector("#btn-hiit-start");
+    const resetBtn = widget.querySelector("#btn-hiit-reset");
+
+    startBtn.addEventListener("click", () => {
+      unlockAudio();
+      const mode = BOXING_MODES[boxingState.mode];
+      if (boxingState.running) {
+        stopBoxingTimer();
+      } else {
+        if (boxingState.phase === "ready" || boxingState.phase === "done") {
+          boxingState.phase = "work";
+          boxingState.round = 1;
+          boxingState.secLeft = mode.work;
+          playTone(880, 0.35);
+        }
+        boxingState.running = true;
+        boxingPhaseEndMs = Date.now() + boxingState.secLeft * 1000;
+        boxingInterval = setInterval(tickBoxingTimer, 250);
+        syncWakeLock();
+      }
+      updateBoxingTimerUI();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      stopBoxingTimer();
+      boxingState.phase = "ready";
+      boxingState.round = 1;
+      boxingState.secLeft = BOXING_MODES[boxingState.mode].work;
+      updateBoxingTimerUI();
+    });
+
+    updateBoxingTimerUI();
+  }
+
+  // ---------------- TAB 3: PPLUL PROGRAM ----------------
+  function renderDayTabs(activeDayId) {
+    const tabsEl = document.getElementById("day-tabs");
+    tabsEl.innerHTML = DATA.days
+      .map(
+        (d) => `
+      <button class="day-tab-btn ${d.id === activeDayId ? "active" : ""}" data-day-id="${escapeHtml(d.id)}">
+        ${escapeHtml(d.code)} · ${escapeHtml(d.title.split("｜")[0])}
+      </button>
+    `
+      )
+      .join("");
+
+    tabsEl.querySelectorAll(".day-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => renderDayDetail(btn.dataset.dayId));
+    });
+  }
+
+  function renderDayDetail(dayId) {
+    stopBoxingTimer();
+    const activeId = dayId || loadJson(LS_KEYS.activeDay, DATA.days[0].id);
+    saveJson(LS_KEYS.activeDay, activeId);
+    renderDayTabs(activeId);
+
+    const day = DATA.days.find((d) => d.id === activeId) || DATA.days[0];
+    const container = document.getElementById("day-detail-container");
+
+    container.innerHTML = `
+      <div class="card day-summary-card">
+        <div class="pill ${day.code === "BOXING" ? "pill-rose" : "pill-sky"}">${escapeHtml(day.recommendedDay)} · 預估 ${escapeHtml(day.estimatedMinutes)} 分鐘</div>
+        <h2 style="margin: 4px 0;">${escapeHtml(day.title)}</h2>
+        <p style="color: var(--text-muted); margin: 4px 0;">${escapeHtml(day.subtitle)}</p>
+        <div class="day-meta-row">
+          ${day.focusMuscles.map((m) => `<span class="stat-chip">${escapeHtml(m)}</span>`).join("")}
+        </div>
+      </div>
+
+      ${buildBoxingExtrasHtml(day)}
+
+      <h3 class="section-title">階段 1｜金剛熊康復熱身與神經啟動</h3>
+      <div class="prep-grid">
+        ${day.prepRoutine
+          .map(
+            (pr, pidx) => `
+          <div class="prep-card">
+            <h4>${escapeHtml(pr.name)}</h4>
+            <div class="prep-meta">⏱ ${escapeHtml(pr.duration)} · 器材：${escapeHtml(pr.tools)}</div>
+            <p style="font-size: 0.9rem; margin: 0 0 8px;">${escapeHtml(pr.detail)}</p>
+            ${buildEmbedSectionHtml(`${day.id}-prep-${pidx}`, pr.name, pr.videos, {
+              eager: true,
+              collapsible: true,
+              defaultOpen: false,
+              allowCustom: false
+            })}
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+
+      <h3 class="section-title">階段 2｜主訓練高 CP 值動作（展開即直接內嵌 YT 播放器，支援倍速慢放與全螢幕）</h3>
+      <div class="exercises-stack">
+        ${day.exercises
+          .map((ex, idx) => {
+            return `
+          <article class="exercise-card ${idx === 0 ? "open" : ""}" data-ex-id="${escapeHtml(ex.id)}">
+            <div class="exercise-header">
+              <div class="ex-title-wrap">
+                <h3>${idx + 1}. ${escapeHtml(ex.name)}</h3>
+                <div class="ex-en">${escapeHtml(ex.enName)} · ${escapeHtml(ex.equipment)}</div>
+              </div>
+              <div class="ex-badges">
+                <span class="stat-chip highlight">${escapeHtml(ex.sets)} 組 × ${escapeHtml(ex.reps)}</span>
+                <span class="stat-chip">RIR ${escapeHtml(ex.rir)}</span>
+                <span class="stat-chip" title="格式：離心(約1.5–2.5秒有煞車)-底部停頓(不彈跳)-向心(X=爆發意圖)-頂峰停頓">節奏 ${escapeHtml(ex.tempo)}</span>
+                <button type="button" class="btn btn-sm btn-secondary btn-set-timer" data-rest="${escapeHtml(ex.restSeconds)}">⏱ 休 ${escapeHtml(ex.restSeconds)}s</button>
+              </div>
+            </div>
+
+            <div class="exercise-body">
+              <div class="ex-meta-strip">
+                <span><strong>目標肌群：</strong>${escapeHtml(ex.targetMuscles.join("、"))}</span>
+                <span><strong>為什麼選這個動作：</strong>${escapeHtml(ex.whyHighROI)}</span>
+              </div>
+
+              <div class="callout-breath">
+                <strong>🌬️ David Miao（金剛熊）呼吸與腹內壓細節：</strong>
+                <span>${escapeHtml(ex.davidMiaoBreathing)}</span>
+              </div>
+
+              <div class="detail-two-col">
+                <div class="detail-block">
+                  <h4>📐 動作設定與標準執行細節</h4>
+                  <ol class="clean-ul">
+                    ${ex.setupAndExecution.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}
+                  </ol>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                  <div class="detail-block warn">
+                    <h4>🚫 常見代償錯誤與現場修正</h4>
+                    <ul class="clean-ul">
+                      ${ex.commonMistakes.map((m) => `<li>${escapeHtml(m)}</li>`).join("")}
+                    </ul>
+                  </div>
+                  <div class="detail-block load">
+                    <h4>⚖️ 負荷調整與雙重漸進指南</h4>
+                    <p style="margin: 0; font-size: 0.9rem;">${escapeHtml(ex.loadAdjustment)}</p>
+                  </div>
+                </div>
+              </div>
+
+              ${buildEmbedSectionHtml(ex.id, ex.name, ex.videos, {
+                eager: idx === 0,
+                collapsible: false,
+                allowCustom: true
+              })}
+
+              <div class="inline-quick-log">
+                <h4>📝 快速記錄這組訓練（即時檢驗是否該加重）</h4>
+                <div class="inline-log-grid">
+                  <div>
+                    <input type="text" class="ql-weight" placeholder="重量（例：16kg 或 徒手）" />
+                  </div>
+                  <div>
+                    <input type="text" class="ql-reps" placeholder="次數/回合（例：12,11,10）" />
+                  </div>
+                  <div>
+                    <select class="ql-rir">
+                      <option value="0">0 RIR</option>
+                      <option value="1" selected>1 RIR</option>
+                      <option value="2">2 RIR</option>
+                      <option value="3">3+ RIR</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="display:flex;align-items:center;gap:6px;font-size:0.82rem;cursor:pointer;">
+                      <input type="checkbox" class="ql-quality" checked /> 呼吸對位滿分
+                    </label>
+                  </div>
+                  <div>
+                    <button type="button" class="btn btn-sm btn-primary btn-quick-save" data-day-code="${escapeHtml(
+                      day.code
+                    )}" data-ex-id="${escapeHtml(ex.id)}" data-ex-name="${escapeHtml(ex.name)}">存入日誌</button>
+                  </div>
+                </div>
+                <div class="ql-feedback" style="margin-top:6px;font-size:0.84rem;"></div>
+              </div>
+            </div>
+          </article>
+        `;
+          })
+          .join("")}
+      </div>
+
+      <div class="card" style="margin-top: 18px; border-left: 4px solid var(--sky);">
+        <h4 style="margin: 0 0 4px;">階段 3｜${escapeHtml(day.cooldown.title)}</h4>
+        <p style="margin: 0; color: var(--text-muted);">${escapeHtml(day.cooldown.detail)}</p>
+      </div>
+    `;
+
+    // Bind events inside day detail
+    container.querySelectorAll(".exercise-header").forEach((hdr) => {
+      hdr.addEventListener("click", (e) => {
+        if (e.target.closest(".btn-set-timer")) return;
+        const card = hdr.closest(".exercise-card");
+        const isOpen = card.classList.toggle("open");
+        if (isOpen) hydrateIframes(card);
+      });
+    });
+
+    container.querySelectorAll(".btn-set-timer").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const sec = Number(btn.dataset.rest) || 90;
+        setAndStartRestTimer(sec);
+      });
+    });
+
+    bindVideoWidgetEvents(container, () => renderDayDetail(day.id));
+    initBoxingHiitTimer(container);
+
+    container.querySelectorAll(".btn-quick-save").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const box = btn.closest(".inline-quick-log");
+        const weight = box.querySelector(".ql-weight").value.trim();
+        const reps = box.querySelector(".ql-reps").value.trim();
+        const rir = box.querySelector(".ql-rir").value;
+        const qualityPass = box.querySelector(".ql-quality").checked;
+        const fb = box.querySelector(".ql-feedback");
+
+        if (!weight || !reps) {
+          fb.innerHTML = `<span style="color: var(--rose);">請填寫重量與次數後再儲存。</span>`;
+          return;
+        }
+
+        const entry = {
+          id: "log-" + Date.now(),
+          date: todayStr(),
+          dayCode: btn.dataset.dayCode,
+          exerciseId: btn.dataset.exId,
+          exerciseName: btn.dataset.exName,
+          weight,
+          reps,
+          rir,
+          qualityPass,
+          note: "課表內快速紀錄"
+        };
+        const logs = loadJson(LS_KEYS.logs, []);
+        logs.unshift(entry);
+        saveJson(LS_KEYS.logs, logs);
+
+        const adv = evaluateProgression(entry);
+        fb.innerHTML = `<span style="color: var(--emerald);">✔ 已儲存！</span> ${escapeHtml(adv.text)}`;
+        renderLogsSection();
+      });
+    });
+  }
+
+  function initProgramControls() {
+    document.getElementById("btn-expand-all").addEventListener("click", () => {
+      document.querySelectorAll(".exercise-card").forEach((c) => {
+        c.classList.add("open");
+        hydrateIframes(c);
+      });
+    });
+    document.getElementById("btn-collapse-all").addEventListener("click", () => {
+      document.querySelectorAll(".exercise-card").forEach((c) => c.classList.remove("open"));
+    });
+  }
+
+  // ---------------- TAB 4: SEXUAL HEALTH & BREATHING ----------------
+  let pacerTimer = null;
+  let pacerState = { running: false, phase: "inhale", secLeft: 4, cycles: 0 };
+
+  function updatePacerUI() {
+    const circle = document.getElementById("pacer-circle");
+    const phaseEl = document.getElementById("pacer-phase");
+    const secEl = document.getElementById("pacer-sec");
+    const cyclesEl = document.getElementById("pacer-cycles");
+    const toggleBtn = document.getElementById("btn-pacer-toggle");
+
+    cyclesEl.textContent = String(pacerState.cycles);
+    toggleBtn.textContent = pacerState.running ? "暫停引導" : "開始引導練習";
+
+    circle.classList.remove("inhale", "exhale");
+    if (!pacerState.running) {
+      phaseEl.textContent = "準備";
+      secEl.textContent = "4s / 6s";
+      return;
+    }
+    if (pacerState.phase === "inhale") {
+      circle.classList.add("inhale");
+      phaseEl.textContent = "鼻吸 · 會陰舒張";
+    } else {
+      circle.classList.add("exhale");
+      phaseEl.textContent = "口吐 · 輕提承托";
+    }
+    secEl.textContent = pacerState.secLeft + "s";
+  }
+
+  function initPacer() {
+    document.getElementById("btn-pacer-toggle").addEventListener("click", () => {
+      unlockAudio();
+      if (pacerState.running) {
+        pacerState.running = false;
+        clearInterval(pacerTimer);
+        pacerTimer = null;
+        updatePacerUI();
+        syncWakeLock();
+        return;
+      }
+      pacerState.running = true;
+      pacerState.phase = "inhale";
+      pacerState.secLeft = 4;
+      updatePacerUI();
+      syncWakeLock();
+
+      pacerTimer = setInterval(() => {
+        pacerState.secLeft -= 1;
+        if (pacerState.secLeft <= 0) {
+          if (pacerState.phase === "inhale") {
+            pacerState.phase = "exhale";
+            pacerState.secLeft = 6;
+          } else {
+            pacerState.cycles += 1;
+            pacerState.phase = "inhale";
+            pacerState.secLeft = 4;
+          }
+        }
+        updatePacerUI();
+      }, 1000);
+    });
+
+    document.getElementById("btn-pacer-reset").addEventListener("click", () => {
+      pacerState.running = false;
+      clearInterval(pacerTimer);
+      pacerTimer = null;
+      pacerState = { running: false, phase: "inhale", secLeft: 4, cycles: 0 };
+      updatePacerUI();
+      syncWakeLock();
+    });
+  }
+
+  function renderDrillCard(drill, showCheck) {
+    const today = todayStr();
+    const checksData = loadJson(LS_KEYS.dailyChecks, { date: today, checked: {} });
+    const isChecked = checksData.date === today && Boolean(checksData.checked[drill.id]);
+
+    return `
+      <div class="drill-card">
+        <div class="drill-top">
+          <div>
+            <h3 style="margin: 0; font-size: 1.05rem;">${escapeHtml(drill.name)}</h3>
+            <div style="font-size: 0.84rem; color: var(--text-dim);">⏱ ${escapeHtml(drill.duration)} · 器材：${escapeHtml(drill.tools)}</div>
+          </div>
+          ${
+            showCheck
+              ? `<label class="drill-check">
+                  <input type="checkbox" class="daily-drill-chk" data-drill-id="${escapeHtml(drill.id)}" ${isChecked ? "checked" : ""} />
+                  <span>今日已完成</span>
+                </label>`
+              : ""
+          }
+        </div>
+        <ol class="clean-ul">
+          ${drill.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}
+        </ol>
+        <p style="font-size: 0.9rem; color: var(--emerald); margin: 6px 0 10px;">
+          <strong>生理效益：</strong>${escapeHtml(drill.benefit)}
+        </p>
+        ${buildEmbedSectionHtml(drill.id, drill.name, drill.videos, {
+          eager: true,
+          collapsible: true,
+          defaultOpen: false,
+          allowCustom: false
+        })}
+      </div>
+    `;
+  }
+
+  function renderSexualHealth() {
+    const sh = DATA.sexualHealthAndBreathing;
+    document.getElementById("sh-badge").textContent = sh.badge;
+    document.getElementById("sh-title").textContent = sh.title;
+    document.getElementById("sh-overview").textContent = sh.overview;
+
+    document.getElementById("sh-myths-grid").innerHTML = sh.myths
+      .map(
+        (m) => `
+      <div class="card">
+        <h4 style="margin: 0 0 6px; color: var(--rose);">${escapeHtml(m.myth)}</h4>
+        <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted);">${escapeHtml(m.truth)}</p>
+      </div>
+    `
+      )
+      .join("");
+
+    document.getElementById("sh-daily-title").textContent = sh.dailyRoutine.title;
+    document.getElementById("sh-daily-meta").textContent = `${sh.dailyRoutine.duration} · ${sh.dailyRoutine.frequency}`;
+    const dailyEl = document.getElementById("sh-daily-drills");
+    dailyEl.innerHTML = sh.dailyRoutine.drills
+      .map((d) => renderDrillCard(d, true))
+      .join("");
+    bindVideoWidgetEvents(dailyEl, renderSexualHealth);
+
+    document.querySelectorAll(".daily-drill-chk").forEach((chk) => {
+      chk.addEventListener("change", () => {
+        const today = todayStr();
+        let data = loadJson(LS_KEYS.dailyChecks, { date: today, checked: {} });
+        if (data.date !== today) data = { date: today, checked: {} };
+        data.checked[chk.dataset.drillId] = chk.checked;
+        saveJson(LS_KEYS.dailyChecks, data);
+      });
+    });
+
+    document.getElementById("sh-weekly-title").textContent = sh.weeklyRoutine.title;
+    document.getElementById("sh-weekly-meta").textContent = `${sh.weeklyRoutine.duration} · ${sh.weeklyRoutine.frequency}`;
+    const weeklyEl = document.getElementById("sh-weekly-drills");
+    weeklyEl.innerHTML = sh.weeklyRoutine.drills
+      .map((d) => renderDrillCard(d, false))
+      .join("");
+    bindVideoWidgetEvents(weeklyEl, renderSexualHealth);
+
+    document.getElementById("sh-cardio-title").textContent = sh.cardioRoutine.title;
+    document.getElementById("sh-cardio-detail").textContent = sh.cardioRoutine.detail;
+    document.getElementById("sh-medical-note").textContent = sh.medicalNote;
+  }
+
+  // ---------------- TAB 5: EQUIPMENT & MYOFASCIAL ----------------
+  function renderEquipmentAndMyofascial() {
+    document.getElementById("equipment-grid").innerHTML = DATA.equipment
+      .map(
+        (eq) => `
+      <div class="card">
+        <div class="pill pill-sky">${escapeHtml(eq.spec)}</div>
+        <h3 style="margin: 4px 0 8px; font-size: 1.04rem;">${escapeHtml(eq.name)}</h3>
+        <ul class="clean-ul">
+          ${eq.roles.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}
+        </ul>
+        <p style="margin: 0; font-size: 0.86rem; color: var(--amber);">💡 ${escapeHtml(eq.tip)}</p>
+      </div>
+    `
+      )
+      .join("");
+
+    document.getElementById("myofascial-grid").innerHTML = DATA.myofascialGuide
+      .map(
+        (mg) => `
+      <div class="card">
+        <h3 style="margin: 0 0 10px; color: var(--emerald);">${escapeHtml(mg.tool)}</h3>
+        ${mg.targets
+          .map(
+            (t) => `
+          <div style="margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed var(--border);">
+            <div style="font-weight: 700;">${escapeHtml(t.area)}</div>
+            <div style="font-size: 0.8rem; color: var(--amber); margin: 2px 0 4px;">時機：${escapeHtml(t.when)}</div>
+            <div style="font-size: 0.88rem; color: var(--text-muted);">${escapeHtml(t.how)}</div>
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+    `
+      )
+      .join("");
+  }
+
+  // ---------------- TAB 6: LOGS & PROGRESSION ----------------
+  function populateLogSelectors() {
+    const daySel = document.getElementById("log-day");
+    const exSel = document.getElementById("log-exercise");
+    const filterSel = document.getElementById("filter-day");
+    document.getElementById("log-date").value = todayStr();
+
+    daySel.innerHTML = DATA.days
+      .map((d) => `<option value="${escapeHtml(d.code)}">${escapeHtml(d.title)}</option>`)
+      .join("");
+
+    filterSel.innerHTML =
+      `<option value="ALL">全部訓練日</option>` +
+      DATA.days
+        .map((d) => `<option value="${escapeHtml(d.code)}">${escapeHtml(d.code)} · ${escapeHtml(d.title.split("｜")[0])}</option>`)
+        .join("");
+
+    function syncExercisesForDay() {
+      const code = daySel.value;
+      const day = DATA.days.find((d) => d.code === code) || DATA.days[0];
+      exSel.innerHTML = day.exercises
+        .map((ex) => `<option value="${escapeHtml(ex.id)}">${escapeHtml(ex.name)}</option>`)
+        .join("");
+    }
+    daySel.addEventListener("change", syncExercisesForDay);
+    syncExercisesForDay();
+
+    filterSel.addEventListener("change", renderLogsSection);
+  }
+
+  function renderLogsSection() {
+    const logs = loadJson(LS_KEYS.logs, []);
+    const filterVal = document.getElementById("filter-day").value || "ALL";
+    const filtered = filterVal === "ALL" ? logs : logs.filter((l) => l.dayCode === filterVal);
+    const listEl = document.getElementById("logs-list-container");
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<p style="color: var(--text-dim);">目前尚無符合條件的訓練紀錄。您可以在課表卡片內快速記錄，或使用上方表單新增。</p>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered
+      .map((entry) => {
+        const adv = evaluateProgression(entry);
+        return `
+        <div class="log-entry-card">
+          <div class="log-entry-main">
+            <div class="log-entry-title">
+              [${escapeHtml(entry.dayCode)}] ${escapeHtml(entry.exerciseName)}
+            </div>
+            <div class="log-entry-meta">
+              📅 ${escapeHtml(entry.date)} · 🏋️ ${escapeHtml(entry.weight)} · 🔢 ${escapeHtml(entry.reps)} 下 · RIR ${escapeHtml(entry.rir)} ·
+              ${entry.qualityPass ? "✅ 金剛熊品質通過" : "⚠️ 品質需修正"}
+              ${entry.note ? ` · 📝 ${escapeHtml(entry.note)}` : ""}
+            </div>
+            <div class="log-advice ${adv.cls}">${escapeHtml(adv.text)}</div>
+          </div>
+          <div>
+            <button type="button" class="btn btn-sm btn-danger btn-del-log" data-log-id="${escapeHtml(entry.id)}">刪除</button>
+          </div>
+        </div>
+      `;
+      })
+      .join("");
+
+    listEl.querySelectorAll(".btn-del-log").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const next = loadJson(LS_KEYS.logs, []).filter((x) => x.id !== btn.dataset.logId);
+        saveJson(LS_KEYS.logs, next);
+        renderLogsSection();
+      });
+    });
+  }
+
+  function initLogsEvents() {
+    document.getElementById("manual-log-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const exSel = document.getElementById("log-exercise");
+      const exName = exSel.options[exSel.selectedIndex] ? exSel.options[exSel.selectedIndex].text : "";
+      const entry = {
+        id: "log-" + Date.now(),
+        date: document.getElementById("log-date").value || todayStr(),
+        dayCode: document.getElementById("log-day").value,
+        exerciseId: exSel.value,
+        exerciseName: exName,
+        weight: document.getElementById("log-weight").value.trim(),
+        reps: document.getElementById("log-reps").value.trim(),
+        rir: document.getElementById("log-rir").value,
+        qualityPass: document.getElementById("log-quality").checked,
+        note: document.getElementById("log-note").value.trim()
+      };
+      const logs = loadJson(LS_KEYS.logs, []);
+      logs.unshift(entry);
+      saveJson(LS_KEYS.logs, logs);
+      document.getElementById("log-weight").value = "";
+      document.getElementById("log-reps").value = "";
+      document.getElementById("log-note").value = "";
+      renderLogsSection();
+    });
+
+    function buildLogsMarkdown() {
+      const logs = loadJson(LS_KEYS.logs, []).slice(0, 20);
+      if (logs.length === 0) return "";
+      const lines = [
+        "請我的 Antigravity 健身教練 Agent 幫我記錄並分析以下近期訓練（判斷呼吸品質與下次負荷）：",
+        "",
+        "| 日期 | 訓練日 | 動作 | 重量 | 次數 | RIR | 呼吸品質 | 備註 |",
+        "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+        ...logs.map(
+          (l) =>
+            `| ${l.date} | ${l.dayCode} | ${l.exerciseName} | ${l.weight} | ${l.reps} | ${l.rir} | ${
+              l.qualityPass ? "通過" : "需修正"
+            } | ${l.note || "-"} |`
+        )
+      ];
+      return lines.join("\n");
+    }
+
+    document.getElementById("btn-copy-md").addEventListener("click", async () => {
+      const fb = document.getElementById("copy-feedback");
+      const md = buildLogsMarkdown();
+      if (!md) {
+        fb.textContent = "目前沒有可複製的紀錄，請先新增一筆訓練！";
+        return;
+      }
+      const ok = await copyTextSafe(md);
+      fb.textContent = ok
+        ? "✅ 已複製最近紀錄的 Markdown 表格！直接貼給 Antigravity 對話框即可。"
+        : "瀏覽器限制自動複製，請改用「手機一鍵分享紀錄」或「匯出備份 (JSON)」。";
+    });
+
+    const shareBtn = document.getElementById("btn-share-md");
+    if (shareBtn && typeof navigator.share === "function") {
+      shareBtn.style.display = "inline-flex";
+      shareBtn.addEventListener("click", async () => {
+        const fb = document.getElementById("copy-feedback");
+        const md = buildLogsMarkdown();
+        if (!md) {
+          fb.textContent = "目前沒有可分享的紀錄，請先新增一筆訓練！";
+          return;
+        }
+        try {
+          await navigator.share({
+            title: `居家 PPLUL 訓練紀錄 (${todayStr()})`,
+            text: md
+          });
+          fb.textContent = "✅ 已透過系統分享選單傳送訓練紀錄！";
+        } catch (err) {
+          if (err && err.name !== "AbortError") {
+            const ok = await copyTextSafe(md);
+            fb.textContent = ok
+              ? "✅ 已自動複製 Markdown 紀錄至剪貼簿！"
+              : "分享取消或裝置不支援分享，可改按「複製 Markdown」。";
+          }
+        }
+      });
+    }
+
+    document.getElementById("btn-export-json").addEventListener("click", () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        logs: loadJson(LS_KEYS.logs, []),
+        customVideos: loadJson(LS_KEYS.customVideos, {}),
+        dailyChecks: loadJson(LS_KEYS.dailyChecks, {})
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `workout-backup-${todayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("input-import-json").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (Array.isArray(parsed.logs)) saveJson(LS_KEYS.logs, parsed.logs);
+          if (parsed.customVideos && typeof parsed.customVideos === "object") {
+            saveJson(LS_KEYS.customVideos, parsed.customVideos);
+          }
+          if (parsed.dailyChecks && typeof parsed.dailyChecks === "object") {
+            saveJson(LS_KEYS.dailyChecks, parsed.dailyChecks);
+          }
+          renderLogsSection();
+          renderDayDetail();
+          document.getElementById("copy-feedback").textContent = "✅ 備份匯入成功！";
+        } catch (_) {
+          alert("JSON 格式無效，無法匯入。");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("btn-clear-logs").addEventListener("click", () => {
+      if (!confirm("確定要清空所有訓練紀錄嗎？建議先按匯出備份。")) return;
+      saveJson(LS_KEYS.logs, []);
+      renderLogsSection();
+    });
+  }
+
+  // ---------------- TAB 7: AGENT GUIDE ----------------
+  function renderAgentGuide() {
+    const ag = DATA.agentGuide;
+    document.getElementById("agent-intro").textContent = ag.intro;
+
+    document.getElementById("agent-files-grid").innerHTML = ag.createdFiles
+      .map(
+        (f) => `
+      <div class="card">
+        <div class="pill pill-sky">${escapeHtml(f.role)}</div>
+        <h3 style="margin: 4px 0 8px;"><code>${escapeHtml(f.path)}</code></h3>
+        <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted);">${escapeHtml(f.desc)}</p>
+      </div>
+    `
+      )
+      .join("");
+
+    document.getElementById("agent-prompts-grid").innerHTML = ag.starterPrompts
+      .map(
+        (sp, i) => `
+      <div class="card prompt-card">
+        <h4 style="margin: 0; color: var(--emerald);">${escapeHtml(sp.label)}</h4>
+        <pre id="prompt-pre-${i}">${escapeHtml(sp.prompt)}</pre>
+        <button type="button" class="btn btn-sm btn-secondary btn-copy-prompt" data-idx="${i}">複製提問範本</button>
+      </div>
+    `
+      )
+      .join("");
+
+    document.querySelectorAll(".btn-copy-prompt").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const text = DATA.agentGuide.starterPrompts[Number(btn.dataset.idx)].prompt;
+        const ok = await copyTextSafe(text);
+        if (ok) {
+          btn.textContent = "✅ 已複製！";
+          setTimeout(() => {
+            btn.textContent = "複製提問範本";
+          }, 1800);
+        } else {
+          alert("請手動選取文字複製。");
+        }
+      });
+    });
+
+    document.getElementById("agent-slash-grid").innerHTML = ag.slashCommands
+      .map(
+        (sc) => `
+      <div class="card rule-box">
+        <h4><code>${escapeHtml(sc.cmd)}</code></h4>
+        <p>${escapeHtml(sc.desc)}</p>
+      </div>
+    `
+      )
+      .join("");
+  }
+
+  // ---------------- FLOATING REST TIMER ----------------
+  let restInterval = null;
+  let restTotal = 120;
+  let restLeft = 120;
+  let restEndMs = 0;
+  let restRunning = false;
+
+  function playTone(freq = 660, durationSec = 0.5) {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!sharedAudioCtx) {
+        sharedAudioCtx = new Ctx();
+      }
+      if (sharedAudioCtx.state === "suspended") {
+        sharedAudioCtx.resume();
+      }
+      const osc = sharedAudioCtx.createOscillator();
+      const gain = sharedAudioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, sharedAudioCtx.currentTime);
+      gain.gain.setValueAtTime(0.18, sharedAudioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, sharedAudioCtx.currentTime + durationSec);
+      osc.connect(gain);
+      gain.connect(sharedAudioCtx.destination);
+      osc.start();
+      osc.stop(sharedAudioCtx.currentTime + durationSec);
+    } catch (_) {
+      // AudioContext blocked or unavailable
+    }
+  }
+
+  function playGentleBeep() {
+    playTone(660, 0.45);
+    setTimeout(() => playTone(880, 0.35), 220);
+  }
+
+  function renderTimerDisplay() {
+    const mm = String(Math.floor(restLeft / 60)).padStart(2, "0");
+    const ss = String(restLeft % 60).padStart(2, "0");
+    const text = `${mm}:${ss}`;
+    document.getElementById("timer-display").textContent = text;
+    const mini = document.getElementById("timer-mini-display");
+    if (mini) mini.textContent = text;
+    document.getElementById("btn-timer-start").textContent = restRunning ? "暫停" : "開始";
+  }
+
+  function setTimerCollapsed(collapsed) {
+    const w = document.getElementById("rest-timer-widget");
+    const btn = document.getElementById("btn-timer-collapse");
+    if (!w || !btn) return;
+    w.classList.toggle("collapsed", collapsed);
+    btn.textContent = collapsed ? "＋" : "－";
+  }
+
+  function setAndStartRestTimer(seconds) {
+    unlockAudio();
+    clearInterval(restInterval);
+    restInterval = null;
+    restTotal = seconds;
+    restLeft = seconds;
+    restRunning = true;
+    restEndMs = Date.now() + seconds * 1000;
+    setTimerCollapsed(false);
+    document.querySelectorAll(".preset-btn").forEach((b) => {
+      b.classList.toggle("active", Number(b.dataset.sec) === seconds);
+    });
+    renderTimerDisplay();
+    restInterval = setInterval(tickRestTimer, 250);
+    syncWakeLock();
+  }
+
+  function tickRestTimer() {
+    if (!restRunning) return;
+    restLeft = Math.max(0, Math.ceil((restEndMs - Date.now()) / 1000));
+    if (restLeft <= 0) {
+      restLeft = 0;
+      restRunning = false;
+      restEndMs = 0;
+      clearInterval(restInterval);
+      restInterval = null;
+      playGentleBeep();
+      syncWakeLock();
+    }
+    renderTimerDisplay();
+  }
+
+  function initRestTimer() {
+    const headerToggle = document.getElementById("timer-header-toggle");
+    if (headerToggle) {
+      headerToggle.addEventListener("click", () => {
+        const w = document.getElementById("rest-timer-widget");
+        setTimerCollapsed(!w.classList.contains("collapsed"));
+      });
+    }
+
+    // Start collapsed on small screens so iPhone viewport stays clean until needed
+    if (window.innerWidth <= 768) {
+      setTimerCollapsed(true);
+    }
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        clearInterval(restInterval);
+        restInterval = null;
+        restRunning = false;
+        restEndMs = 0;
+        restTotal = Number(btn.dataset.sec);
+        restLeft = restTotal;
+        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderTimerDisplay();
+        syncWakeLock();
+      });
+    });
+
+    document.getElementById("btn-timer-start").addEventListener("click", () => {
+      unlockAudio();
+      if (restRunning) {
+        restRunning = false;
+        restEndMs = 0;
+        clearInterval(restInterval);
+        restInterval = null;
+      } else {
+        if (restLeft <= 0) restLeft = restTotal;
+        restRunning = true;
+        restEndMs = Date.now() + restLeft * 1000;
+        restInterval = setInterval(tickRestTimer, 250);
+      }
+      renderTimerDisplay();
+      syncWakeLock();
+    });
+
+    document.getElementById("btn-timer-reset").addEventListener("click", () => {
+      clearInterval(restInterval);
+      restInterval = null;
+      restRunning = false;
+      restEndMs = 0;
+      restLeft = restTotal;
+      renderTimerDisplay();
+      syncWakeLock();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        if (restRunning) tickRestTimer();
+        if (boxingState.running) tickBoxingTimer();
+        syncWakeLock();
+      }
+    });
+
+    renderTimerDisplay();
+  }
+
+  // ---------------- PWA & iOS INSTALL SUPPORT ----------------
+  function initPwaSupport() {
+    const canUseSw =
+      "serviceWorker" in navigator &&
+      (window.location.protocol === "https:" ||
+        window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1");
+
+    if (canUseSw) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {
+          // Ignore SW registration issues in restricted environments
+        });
+      });
+    }
+
+    // Desktop Chrome / Edge / Android install button
+    let deferredInstallPrompt = null;
+    const installBtn = document.getElementById("btn-install-pwa");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installBtn) installBtn.style.display = "inline-flex";
+    });
+
+    if (installBtn) {
+      installBtn.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try {
+          await deferredInstallPrompt.userChoice;
+        } catch (_) {
+          // Ignore
+        }
+        deferredInstallPrompt = null;
+        installBtn.style.display = "none";
+      });
+    }
+
+    window.addEventListener("appinstalled", () => {
+      if (installBtn) installBtn.style.display = "none";
+    });
+
+    // iOS Safari (non-standalone) "Add to Home Screen" helper banner
+    const ua = window.navigator.userAgent || "";
+    const isIos =
+      /iP(hone|ad|od)/.test(ua) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isStandalone =
+      window.navigator.standalone === true ||
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    const dismissed = loadJson(LS_KEYS.iosBannerDismissed, false);
+    const iosBanner = document.getElementById("ios-install-banner");
+    const dismissBtn = document.getElementById("btn-dismiss-ios-banner");
+
+    if (iosBanner && isIos && !isStandalone && !dismissed && !IS_LOCAL_FILE) {
+      iosBanner.style.display = "flex";
+    }
+    if (dismissBtn && iosBanner) {
+      dismissBtn.addEventListener("click", () => {
+        iosBanner.style.display = "none";
+        saveJson(LS_KEYS.iosBannerDismissed, true);
+      });
+    }
+  }
+
+  // ---------------- BOOTSTRAP ----------------
+  document.addEventListener("DOMContentLoaded", () => {
+    const fileWarnEl = document.getElementById("local-file-warning");
+    if (fileWarnEl && IS_LOCAL_FILE) {
+      fileWarnEl.style.display = "block";
+    }
+    initPwaSupport();
+    initNavigation();
+    renderOverview();
+    renderSchedule();
+    initProgramControls();
+    renderDayDetail();
+    initPacer();
+    renderSexualHealth();
+    renderEquipmentAndMyofascial();
+    populateLogSelectors();
+    initLogsEvents();
+    renderLogsSection();
+    renderAgentGuide();
+    initRestTimer();
+  });
+})();

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1118" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="居家PPLUL" />
+  <meta name="description" content="David Miao 康復核心 × 實證科學 5 日居家 PPLUL 課表、爆發拳擊 HIIT、睡前 90-90 呼吸與訓練日誌" />
+  <title>金剛熊康復 × 實證科學 5日居家 PPLUL 訓練系統</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">David Miao 康復核心 × 科學 PPLUL</div>
+        <h1>居家 5 日精準訓練與身心修復控制台</h1>
+        <p class="brand-sub">呼吸腹內壓優先 · 週一～五 PPLUL ＋ 週六爆發拳擊 HIIT · 盆底肌彈性與性功能專項 · 全動作內嵌 YouTube 教學</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-install-pwa" style="display: none;">📲 安裝 App</button>
+        <a class="btn btn-outline" id="btn-dm-channel" href="#" target="_blank" rel="noopener noreferrer">金剛熊頻道主頁</a>
+        <a class="btn btn-amber" id="btn-dm-playlists" href="#" target="_blank" rel="noopener noreferrer">金剛熊播放清單</a>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="主要導覽">
+      <button class="nav-tab active" data-tab="overview">總覽與核心原則</button>
+      <button class="nav-tab" data-tab="schedule">19:00 作息與飲食</button>
+      <button class="nav-tab" data-tab="program">PPLUL 與拳擊課表</button>
+      <button class="nav-tab" data-tab="sexual-health">呼吸與性功能專區</button>
+      <button class="nav-tab" data-tab="equipment">器材與滾筒放鬆</button>
+      <button class="nav-tab" data-tab="logs">訓練紀錄與進階分析</button>
+      <button class="nav-tab" data-tab="agent">我的健身 Agent 指南</button>
+    </nav>
+  </header>
+
+  <main class="main-container">
+    <div id="local-file-warning" class="card local-file-warning" style="display: none;">
+      <strong>💡 目前以本機檔案（file://）開啟：</strong>
+      已自動切換為「免 Error 153 影片預覽卡」模式（點擊直接開啟 YouTube 播放，無需任何 <code>.bat</code> 啟動器）。若透過您的 <strong>GitHub Pages（HTTPS）網址</strong> 開啟，即可啟用站內直接內嵌播放、離線快取與 iPhone「加入主畫面」獨立 App 模式！
+    </div>
+
+    <div id="ios-install-banner" class="card pwa-install-banner" style="display: none;">
+      <div class="pwa-banner-text">
+        <strong>📱 加到 iPhone 主畫面變成專屬 App：</strong>
+        在 Safari 點擊下方「<strong>分享</strong>（方框向上箭頭）」→ 選擇「<strong>加入主畫面</strong>」，即可全螢幕獨立開啟、離線查看課表並保留螢幕防休眠！
+      </div>
+      <button type="button" class="btn btn-sm btn-secondary" id="btn-dismiss-ios-banner">知道了</button>
+    </div>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="hero-grid">
+        <div class="card hero-card">
+          <div class="pill pill-emerald">品質優先 · 約 75–85 分鐘/日</div>
+          <h2>系統設計核心：先求對的呼吸與力學，再推高機械張力</h2>
+          <p>
+            這套系統完全針對您現有的 <strong>11 項居家器材</strong> 打造，以 <strong>David Miao（金剛熊說康復）</strong> 的「360° 腹內壓活塞呼吸、動態肩胛骨滑動、足底三點支撐、盆底肌雙向彈性」為地基，結合現代運動科學（拉伸介導肥大 SMH、1.5–2.5 秒有煞車離心 × 爆發意圖推拉、RIR 保留次數與雙重漸進），讓您在家也能安全高效地增肌、改善體態並全面強化男性生理機能。
+          </p>
+          <div class="quick-links-row">
+            <button class="btn btn-primary" data-goto-tab="program">直接查看今日課表</button>
+            <button class="btn btn-secondary" data-goto-tab="schedule">查看 19:00 最佳作息</button>
+            <button class="btn btn-secondary" data-goto-tab="sexual-health">睡前 5 分鐘呼吸與性功能</button>
+          </div>
+        </div>
+
+        <div class="card stats-card">
+          <h3>本系統執行摘要</h3>
+          <ul class="summary-list">
+            <li><span>訓練頻率</span><strong>週一～五 5 日 PPLUL ＋ 週六爆發拳擊 HIIT</strong></li>
+            <li><span>建議安排</span><strong>週一～五重訓 → 週六拳擊＋放鬆 → 週日完全恢復</strong></li>
+            <li><span>下班黃金開練</span><strong>平日 19:15–20:35（推薦方案 A）</strong></li>
+            <li><span>每日必做專項</span><strong>睡前 5 分鐘 90-90 呼吸 ＋ 盆底肌彈性</strong></li>
+            <li><span>每週專項強化</span><strong>週二/四/六 10 分鐘髖骨盆 ＋ 週日 Zone 2</strong></li>
+          </ul>
+        </div>
+      </div>
+
+      <h2 class="section-title">每週 7 天訓練與恢復節奏總覽</h2>
+      <div id="weekly-overview-grid" class="weekly-grid"></div>
+
+      <h2 class="section-title">四大不可妥協的核心原則（David Miao × 實證科學）</h2>
+      <div id="principles-grid" class="principles-grid"></div>
+    </section>
+
+    <!-- TAB 2: SCHEDULE -->
+    <section id="tab-schedule" class="tab-panel">
+      <div class="card intro-banner">
+        <h2>19:00 下班後的吃飯、健身、洗澡、放鬆與睡眠最佳時間軸</h2>
+        <p id="schedule-summary-text"></p>
+      </div>
+
+      <div class="subtab-bar" id="schedule-plan-tabs"></div>
+      <div id="schedule-plan-content"></div>
+
+      <h2 class="section-title">睡眠、飲食與恢復 5 大黃金鐵則</h2>
+      <div id="schedule-rules-grid" class="rules-grid"></div>
+    </section>
+
+    <!-- TAB 3: PPLUL PROGRAM -->
+    <section id="tab-program" class="tab-panel">
+      <div class="program-header-bar">
+        <div class="day-tabs" id="day-tabs"></div>
+        <div class="program-tools">
+          <button class="btn btn-sm btn-secondary" id="btn-expand-all">全部展開細節</button>
+          <button class="btn btn-sm btn-secondary" id="btn-collapse-all">全部收合</button>
+        </div>
+      </div>
+
+      <div id="day-detail-container"></div>
+    </section>
+
+    <!-- TAB 4: SEXUAL HEALTH & BREATHING -->
+    <section id="tab-sexual-health" class="tab-panel">
+      <div class="card intro-banner">
+        <div class="pill pill-amber" id="sh-badge"></div>
+        <h2 id="sh-title"></h2>
+        <p id="sh-overview"></p>
+      </div>
+
+      <!-- Interactive Breathing Pacer -->
+      <div class="card pacer-card">
+        <div class="pacer-info">
+          <h3>互動式 4–6 秒「橫膈膜–盆底肌活塞呼吸」引導器</h3>
+          <p>
+            跟著圓環節奏練習：<strong>吸氣 4 秒</strong>（橫膈膜下沉、會陰像降落傘自然微展放鬆）→
+            <strong>吐氣 6 秒</strong>（肋骨下沉收納、會陰輕柔上提 40–50%，臀部與大腿保持柔軟不夾緊）。
+          </p>
+          <div class="pacer-controls">
+            <button class="btn btn-primary" id="btn-pacer-toggle">開始引導練習</button>
+            <button class="btn btn-secondary" id="btn-pacer-reset">重置計數</button>
+            <span class="pacer-cycle-badge">已完成循環：<strong id="pacer-cycles">0</strong> / 10</span>
+          </div>
+        </div>
+        <div class="pacer-visual-wrap">
+          <div class="pacer-circle" id="pacer-circle">
+            <span id="pacer-phase">準備</span>
+            <strong id="pacer-sec">4s / 6s</strong>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="section-title">破除凱格爾常見 3 大迷思</h2>
+      <div id="sh-myths-grid" class="myths-grid"></div>
+
+      <div class="sh-section-header">
+        <h2 class="section-title" id="sh-daily-title"></h2>
+        <span class="pill pill-emerald" id="sh-daily-meta"></span>
+      </div>
+      <div id="sh-daily-drills" class="drills-list"></div>
+
+      <div class="sh-section-header">
+        <h2 class="section-title" id="sh-weekly-title"></h2>
+        <span class="pill pill-amber" id="sh-weekly-meta"></span>
+      </div>
+      <div id="sh-weekly-drills" class="drills-list"></div>
+
+      <div class="card cardio-card">
+        <h3 id="sh-cardio-title"></h3>
+        <p id="sh-cardio-detail"></p>
+      </div>
+
+      <div class="card warning-card">
+        <p id="sh-medical-note"></p>
+      </div>
+    </section>
+
+    <!-- TAB 5: EQUIPMENT & MYOFASCIAL -->
+    <section id="tab-equipment" class="tab-panel">
+      <h2 class="section-title">您現有 11 項居家器材的戰術分工</h2>
+      <div id="equipment-grid" class="equipment-grid"></div>
+
+      <h2 class="section-title">按摩滾筒、單球、雙按摩球 精準釋放指南</h2>
+      <div id="myofascial-grid" class="myofascial-grid"></div>
+    </section>
+
+    <!-- TAB 6: LOGS & PROGRESSION -->
+    <section id="tab-logs" class="tab-panel">
+      <div class="card intro-banner">
+        <h2>訓練日誌與科學雙重漸進分析</h2>
+        <p>
+          所有紀錄都會安全儲存在您的瀏覽器本機（<code>localStorage</code>），無需網路或帳號。您也可以一鍵匯出成 Markdown 報告，直接貼給您的 Antigravity 健身 Agent 幫您分析下週重量！
+        </p>
+        <div class="log-actions-bar">
+          <button type="button" class="btn btn-primary" id="btn-copy-md">複製 Markdown 給我的健身 Agent</button>
+          <button type="button" class="btn btn-amber" id="btn-share-md" style="display: none;">📤 手機一鍵分享紀錄</button>
+          <button type="button" class="btn btn-secondary" id="btn-export-json">匯出備份 (JSON)</button>
+          <label class="btn btn-secondary file-upload-label">
+            匯入備份 (JSON)
+            <input type="file" id="input-import-json" accept=".json,application/json" hidden />
+          </label>
+          <button type="button" class="btn btn-danger" id="btn-clear-logs">清空所有紀錄</button>
+        </div>
+        <div id="copy-feedback" class="copy-feedback"></div>
+      </div>
+
+      <div class="card log-form-card">
+        <h3>新增一筆訓練紀錄</h3>
+        <form id="manual-log-form" class="manual-log-form">
+          <div class="form-row">
+            <label>
+              日期
+              <input type="date" id="log-date" required />
+            </label>
+            <label>
+              訓練日
+              <select id="log-day"></select>
+            </label>
+            <label>
+              動作選擇
+              <select id="log-exercise"></select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>
+              使用重量 (kg / 說明)
+              <input type="text" id="log-weight" placeholder="例：單手 16kg 或 自重+彈力帶" required />
+            </label>
+            <label>
+              各組次數 (Reps)
+              <input type="text" id="log-reps" placeholder="例：12, 11, 10, 10" required />
+            </label>
+            <label>
+              最終 RIR（保留次數）
+              <select id="log-rir">
+                <option value="0">0 RIR（力竭）</option>
+                <option value="1" selected>1 RIR（還可做 1 下）</option>
+                <option value="2">2 RIR（還可做 2 下）</option>
+                <option value="3">3+ RIR（輕鬆保留）</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row align-end">
+            <label class="checkbox-label">
+              <input type="checkbox" id="log-quality" checked />
+              <span>通過金剛熊品質閘門（呼吸順、無肋骨外翻、無聳肩/腰膝代償）</span>
+            </label>
+            <label class="flex-grow">
+              體感與細節備註
+              <input type="text" id="log-note" placeholder="例：30°上斜下放停1秒感受很好" />
+            </label>
+            <button type="submit" class="btn btn-primary">儲存紀錄</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="logs-table-header">
+          <h3>歷史紀錄與自動負荷建議</h3>
+          <div class="filter-controls">
+            <select id="filter-day">
+              <option value="ALL">全部訓練日</option>
+            </select>
+          </div>
+        </div>
+        <div id="logs-list-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 7: AGENT GUIDE -->
+    <section id="tab-agent" class="tab-panel">
+      <div class="card intro-banner">
+        <div class="pill pill-emerald">Antigravity 新手完全上手指南</div>
+        <h2>您的專屬「Antigravity 個人健身與康復教練 Agent」已就緒</h2>
+        <p id="agent-intro"></p>
+      </div>
+
+      <h2 class="section-title">我已經幫您在資料夾建立的核心檔案</h2>
+      <div id="agent-files-grid" class="principles-grid"></div>
+
+      <h2 class="section-title">3 步驟開始使用您的健身 Agent</h2>
+      <div class="card steps-guide-card">
+        <ol class="steps-ol">
+          <li>
+            <strong>打開專案資料夾：</strong>在 Antigravity 中確保目前開啟的工作區是 <code>G:\我的雲端硬碟\Antigravity_Projects\Work out</code>（桌電與筆電共用之 Google Drive 同步資料夾，系統會自動讀取 <code>GEMINI.md</code> 與 <code>.agents/skills/fitness-coach/SKILL.md</code>）。
+          </li>
+          <li>
+            <strong>像跟私人教練傳訊息一樣對話：</strong>複製下方任一個「開場提問範本」直接貼進聊天框，它就會幫您記錄重量、診斷動作痛點、算下次目標負荷，甚至直接修改這份網站。
+          </li>
+          <li>
+            <strong>善用 Slash 指令：</strong>可在聊天框輸入 <code>/schedule</code> 設每週複盤提醒，或輸入 <code>/learn</code> 讓它永久記住您的身體反應與器材偏好。
+          </li>
+        </ol>
+      </div>
+
+      <h2 class="section-title">一鍵複製常用對話範本</h2>
+      <div id="agent-prompts-grid" class="prompts-grid"></div>
+
+      <h2 class="section-title">進階推薦 Slash 指令</h2>
+      <div id="agent-slash-grid" class="rules-grid"></div>
+    </section>
+  </main>
+
+  <!-- Floating Rest Timer -->
+  <aside class="rest-timer-widget" id="rest-timer-widget" aria-label="組間休息計時器">
+    <div class="timer-header" id="timer-header-toggle">
+      <span class="timer-header-title">⏱ 休息 <strong id="timer-mini-display">02:00</strong></span>
+      <button type="button" class="timer-min-btn" id="btn-timer-collapse" title="收合/展開" aria-label="收合或展開計時器">－</button>
+    </div>
+    <div class="timer-body" id="timer-body">
+      <div class="timer-display" id="timer-display">02:00</div>
+      <div class="timer-presets">
+        <button type="button" class="preset-btn" data-sec="60">60s</button>
+        <button type="button" class="preset-btn" data-sec="90">90s</button>
+        <button type="button" class="preset-btn active" data-sec="120">120s</button>
+        <button type="button" class="preset-btn" data-sec="150">150s</button>
+      </div>
+      <div class="timer-actions">
+        <button type="button" class="btn btn-sm btn-primary" id="btn-timer-start">開始</button>
+        <button type="button" class="btn btn-sm btn-secondary" id="btn-timer-reset">重設</button>
+      </div>
+      <div class="wakelock-status" id="wakelock-status" style="display: none;">🔆 訓練中螢幕常亮</div>
+    </div>
+  </aside>
+
+  <!-- Mobile / iPhone Bottom Tab Bar -->
+  <nav class="mobile-bottom-nav" aria-label="行動版底部導覽">
+    <button type="button" class="bottom-nav-btn active" data-tab="overview">
+      <span class="bn-icon" aria-hidden="true">🏠</span>
+      <span class="bn-label">總覽</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-tab="program">
+      <span class="bn-icon" aria-hidden="true">🏋️</span>
+      <span class="bn-label">課表</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-tab="sexual-health">
+      <span class="bn-icon" aria-hidden="true">🌬️</span>
+      <span class="bn-label">呼吸</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-tab="logs">
+      <span class="bn-icon" aria-hidden="true">📝</span>
+      <span class="bn-label">紀錄</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-tab="schedule">
+      <span class="bn-icon" aria-hidden="true">⏰</span>
+      <span class="bn-label">作息</span>
+    </button>
+  </nav>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
