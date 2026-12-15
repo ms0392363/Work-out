@@ -34,41 +34,53 @@
       weeklySplitOverview: [
         {
           day: "週一",
+          jsDay: 1,
+          dayId: "day-1",
           code: "PUSH",
-          label: "Day 1｜推日（胸、前中三角、三頭）",
-          duration: "約 80 分鐘",
+          label: "Day 1｜推日（上胸、中下胸、肩、三頭）",
+          duration: "約 75 分鐘",
           extra: "睡前 5 分鐘：盆底肌彈性呼吸"
         },
         {
           day: "週二",
+          jsDay: 2,
+          dayId: "day-2",
           code: "PULL",
-          label: "Day 2｜拉日（背闊、中上背、後三角、二頭）",
-          duration: "約 80 分鐘",
-          extra: "性功能專項 10 分鐘（髖骨盆活化）"
+          label: "Day 2｜拉日（背闊、中上背、面拉、二頭）",
+          duration: "約 72 分鐘",
+          extra: "練後接 10 分鐘髖骨盆活化"
         },
         {
           day: "週三",
+          jsDay: 3,
+          dayId: "day-3",
           code: "LEGS",
-          label: "Day 3｜腿日 A（股四頭主導＋下肢整合）",
-          duration: "約 85 分鐘",
+          label: "Day 3｜腿日 A（股四頭、分腿蹲、RDL、臀推、小腿）",
+          duration: "約 78 分鐘",
           extra: "睡前 5 分鐘：盆底肌彈性呼吸"
         },
         {
           day: "週四",
+          jsDay: 4,
+          dayId: "day-4",
           code: "UPPER",
-          label: "Day 4｜上肢綜合日（胸背平衡＋手臂超級組）",
-          duration: "約 80 分鐘",
-          extra: "性功能專項 10 分鐘（髖骨盆活化）"
+          label: "Day 4｜上肢綜合日（零接桿純啞鈴＋75°手臂超級組）",
+          duration: "約 68 分鐘",
+          extra: "練後接 10 分鐘髖骨盆活化"
         },
         {
           day: "週五",
+          jsDay: 5,
+          dayId: "day-5",
           code: "LOWER",
-          label: "Day 5｜腿日 B（臀腿後側鏈＋單邊穩定）",
-          duration: "約 85 分鐘",
+          label: "Day 5｜腿日 B（後側鏈、雙深蹲/分腿蹲、小腿、3D核心）",
+          duration: "約 78 分鐘",
           extra: "睡前 5 分鐘：盆底肌彈性呼吸"
         },
         {
           day: "週六",
+          jsDay: 6,
+          dayId: "day-6",
           code: "BOXING",
           label: "Day 6｜爆發力高強度間歇拳擊（Boxing HIIT）",
           duration: "35–40 分鐘",
@@ -76,6 +88,8 @@
         },
         {
           day: "週日",
+          jsDay: 0,
+          dayId: null,
           code: "REST",
           label: "完全休息日（副交感恢復＋血管微循環）",
           duration: "20–25 分鐘",
@@ -90,8 +104,8 @@
         name: "25kg 可調式啞鈴 × 2（可變槓鈴組）",
         spec: "單手最高 25kg / 接桿變身最高 ~50kg 槓鈴",
         roles: [
-          "上肢主項臥推、划船、肩推主力負重",
-          "接成槓鈴後執行 RDL、槓鈴臀推、俯身划船與前架深蹲，突破單手握力與負重天花板"
+          "上肢主項臥推、划船、肩推、平板仰臥拉舉主力負重（週四全程免接桿直接出擊）",
+          "下肢可雙手持啞鈴直做前蹲與 RDL（同樣最高 50kg）；僅在槓鈴臀推或突破握力極限時接桿成槓鈴"
         ],
         tip: "槓鈴模式下注意接桿鎖扣安全；常態維持 1.5–2.5 秒有煞車離心即可，只有當下肢已逼近 50kg 上限太輕封頂時，才把「45kg 彈力帶複合阻力」或「3–4 秒慢離心＋底部暫停」當作破限工具拿出來用。"
       },
@@ -100,8 +114,8 @@
         name: "6kg 可調式啞鈴 × 2",
         spec: "輕重量微調主力（2–6kg 級距）",
         roles: [
-          "嚴格啞鈴側平舉、胸靠後束飛鳥、肩袖外旋暖身",
-          "動作技術修正、疲勞時降重遞減（Drop Set）"
+          "嚴格啞鈴側平舉、45° 胸靠啞鈴三頭後踢、胸靠後束飛鳥、高平板啞鈴抗旋轉拖拉",
+          "動作技術修正、肩袖暖身與疲勞時降重遞減（Drop Set）"
         ],
         tip: "三角肌中束與後束極易被斜方肌上束代償，用 6kg 級距精準微調反而比硬拿大重量長更快。"
       },
@@ -117,13 +131,13 @@
       },
       {
         id: "eq-band45",
-        name: "45kg 彈力帶",
-        spec: "漸進張力與垂直拉/水平拉補充器材",
+        name: "45kg 彈力帶（100% 免門框用法）",
+        spec: "免錨點張力補充與複合破限神器",
         roles: [
-          "解決居家沒有龍門架滑輪的痛點：直臂下壓、面拉、三頭下壓、帕洛夫抗旋轉",
-          "腳踩彈力帶疊加在槓鈴 RDL 或伏地挺身上，突破 50kg 負荷上限"
+          "完全無需門框！坐姿繞腳底執行「坐姿彈力帶面拉」、訓前肩袖外旋與胸前拉開（Band Pull-Apart）",
+          "繞過上背疊加在水平握把伏地挺身，或腳踩疊加在 RDL 上突破 50kg 負荷天花板"
         ],
-        tip: "可將彈力帶繞過穩固門框上方門錨或高處橫樑；每次使用前檢查橡膠有無白化裂痕。"
+        tip: "家裡無需任何門框支點即可完整發揮！坐姿面拉時務必將帶子穩穩套在足弓中段（勿滑脫彈臉），每次使用前檢查橡膠有無白化裂痕。"
       },
       {
         id: "eq-gluteloop",
@@ -216,14 +230,20 @@
           "搜尋「金剛熊說康復 呼吸入門」或「肋骨外翻 核心力線」",
           [
             {
+              id: "J087EbCaAws",
+              label: "🐻 金剛熊：呼吸訓練與盆底肌",
+              author: "David Miao | 金剛熊說康復",
+              title: "呼吸訓練與盆底肌"
+            },
+            {
               id: "bNDy6eCz_Sg",
-              label: "金剛熊：推胸與呼吸應用",
+              label: "🐻 金剛熊：推胸與呼吸應用",
               author: "David Miao | 金剛熊說康復",
               title: "坐姿推胸之前，呼吸的應用相當重要"
             },
             {
               id: "3J1UW-DU0u4",
-              label: "金剛熊：足底與核心收緊",
+              label: "🐻 金剛熊：足底與核心收緊",
               author: "David Miao | 金剛熊說康復",
               title: "別再死磕卷腹了！壓住大腳趾輕鬆解決肋骨外翻"
             }
@@ -249,13 +269,13 @@
           [
             {
               id: "tVVdBdFUEjU",
-              label: "金剛熊：拒絕死夾肩胛骨",
+              label: "🐻 金剛熊：拒絕死夾肩胛骨",
               author: "David Miao | 金剛熊說康復",
               title: "臥推越重肩膀越痛？死夾肩胛骨反而毀了你的肩關節！"
             },
             {
               id: "L2EZn2Ps_R8",
-              label: "金剛熊：前鋸肌肩胛滑動",
+              label: "🐻 金剛熊：前鋸肌肩胛滑動",
               author: "David Miao | 金剛熊說康復",
               title: "前鋸肌的主要功能，你知道是什麼嗎？"
             }
@@ -281,16 +301,22 @@
           "搜尋「Jeff Nippard stretch mediated hypertrophy」與「金剛熊說康復 發力」",
           [
             {
-              id: "xGMqmmn5Z7Q",
-              label: "科學實證：最佳上斜角度",
-              author: "Jeff Nippard",
-              title: "I Found The Best Incline For The Upper Chest"
+              id: "kmMa07SWcto",
+              label: "🐻 金剛熊：精準練大上胸",
+              author: "David Miao | 金剛熊說康復",
+              title: "想精準練大上胸？這樣做啞鈴臥推才有效！"
             },
             {
               id: "HeovYNoZDRg",
-              label: "科學實證：長肌長度側平舉",
+              label: "🏆 科學實證：長肌長度側平舉",
               author: "Jeff Nippard",
               title: "A Better Way To Do Lateral Raises"
+            },
+            {
+              id: "xGMqmmn5Z7Q",
+              label: "🏆 科學實證：最佳上斜角度",
+              author: "Jeff Nippard",
+              title: "I Found The Best Incline For The Upper Chest"
             }
           ]
         )
@@ -315,13 +341,13 @@
           [
             {
               id: "exZXpneZqNI",
-              label: "金剛熊：深蹲硬拉與盆底肌",
+              label: "🐻 金剛熊：深蹲硬拉與盆底肌",
               author: "David Miao | 金剛熊說康復",
               title: "《呼吸與訓練》寬距蹲與硬拉對盆底肌的破壞"
             },
             {
               id: "cbHpVn_rAow",
-              label: "金剛熊：改善肋骨外翻",
+              label: "🐻 金剛熊：改善肋骨外翻",
               author: "David Miao | 金剛熊說康復",
               title: "真正改善肋骨外翻的方法"
             }
@@ -356,11 +382,11 @@
                 "放下工作訊息，將手機切勿擾/飛行模式，喝 300ml 溫開水（可加少許海鹽維持神經傳導），備好當日啞鈴與滾筒。"
             },
             {
-              time: "19:15–20:35",
-              phase: "主訓練（約 75–85 分鐘）",
-              title: "10 分鐘滾筒呼吸啟動 ＋ 60 分鐘高質重訓 ＋ 5 分鐘降壓收操",
+              time: "19:15–20:30",
+              phase: "主訓練（約 68–78 分鐘）",
+              title: "6–8 分鐘 RAMP 呼吸開機 ＋ 55 分鐘高質重訓 ＋ 4–5 分鐘降壓收操",
               detail:
-                "品質優先！前 10 分鐘先用花生球與 90-90 呼吸重置久坐僵硬；主訓練保持腹內壓、1.5–2.5 秒有煞車下放、底部不彈跳並帶著爆發意圖推拉推進目標 RIR 1–2；最後 5 分鐘用慢吐氣把心率降下來。"
+                "品質與效率並重！前 6–8 分鐘先做 2 分鐘精準激痛點微解鎖＋動態關節啟動＋第 1 主項 2 組遞增暖身；主訓練保持腹內壓與 1.5–2.5 秒有煞車下放、帶著爆發意圖推拉至 RIR 1–2；最後 4–5 分鐘拉伸目標肌群＋長吐氣降心率（週二、四直接銜接 10 分鐘髖骨盆專項）。"
             },
             {
               time: "20:35–20:55",
@@ -520,89 +546,104 @@
       {
         id: "day-1",
         code: "PUSH",
-        title: "Day 1｜推日（胸、前中三角、三頭）",
-        subtitle: "胸廓解鎖 × 動態肩胛推舉 × 三頭長頭極致拉伸",
-        recommendedDay: "週一 19:15–20:35",
-        estimatedMinutes: 80,
-        focusMuscles: ["上胸與胸大肌中束", "前/中三角肌", "肱三頭肌（長頭＋外側頭）"],
+        title: "Day 1｜推日（上胸、中下胸、前中三角、三頭）",
+        subtitle: "胸廓解鎖 × 開放鏈＋閉鎖鏈全胸覆蓋 × 免門框三頭長頭＋頂峰雙殺",
+        recommendedDay: "週一 19:15–20:30",
+        estimatedMinutes: 75,
+        focusMuscles: ["上胸與胸大肌整體", "前鋸肌動態穩定", "前/中三角肌", "肱三頭肌（長頭＋外側頭）"],
         prepRoutine: [
           {
-            name: "雙按摩球胸椎鬆動 ＋ 單球胸小肌放鬆",
-            duration: "4 分鐘",
-            tools: "雙按摩球 ＋ 單按摩球 ＋ 滾筒",
+            stepTag: "Step 1｜微解鎖",
+            name: "花生球胸椎鬆動 ＋ 單球胸小肌微釋放",
+            duration: "2 分鐘",
+            tools: "雙按摩球 ＋ 單按摩球",
             detail:
-              "先用雙按摩球放在肩胛骨內側的胸椎中段，雙手抱胸，吸氣胸廓打開、吐氣身體微微後仰鬆動 5–6 次；再用單按摩球輕壓鎖骨下外側（胸小肌）各側 45 秒，配合慢吐氣，打開臥推前的胸廓活動度。",
+              "快準不拖戲！花生球置於胸椎中段，雙手抱胸做 5 次吸氣開胸、吐氣微後仰（40 秒）；單按摩球靠牆輕壓鎖骨下外側胸小肌各側 35 秒，釋放久坐圓肩張力即可，絕不過久滾壓降低神經張力。",
             videos: makeVideos(
               "胸椎 胸小肌 放鬆",
               "胸小肌 雙按摩球 圓肩",
               "thoracic extension peanut ball pectoralis minor release",
-              "搜尋「金剛熊說康復 胸小肌 胸椎」",
+              "搜尋「金剛熊說康復 胸椎 胸小肌」",
               [
                 {
-                  id: "gb3MyYBaeVk",
-                  label: "雙球胸椎鬆動示範",
-                  author: "Carolina Movement Doc",
-                  title: "Thoracic Spine Peanut Mobilization"
+                  id: "SQg0-cjg3Ag",
+                  label: "🐻 金剛熊：胸椎鬆動改善駝背",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "胸椎訓練教學-改善駝背問題"
                 },
                 {
-                  id: "DnSZipfJ46s",
-                  label: "金剛熊：鬆解胸小肌",
+                  id: "L5A1zF2tz2E",
+                  label: "🐻 金剛熊：10秒鬆解胸小肌",
                   author: "David Miao | 金剛熊說康復",
-                  title: "How to Address Pectoralis Minor Tightness？如何鬆解胸小肌？"
+                  title: "10秒送解胸小肌，肩膀立馬輕鬆！"
+                },
+                {
+                  id: "5wv670fHuG4",
+                  label: "🏆 胸椎活動度旗艦示範",
+                  author: "Squat University",
+                  title: "The Ultimate Thoracic Mobility Routine (Get Rid of Stiffness Fast!)"
                 }
               ]
             )
           },
           {
-            name: "靠椅 90-90 橫膈膜呼吸重置",
-            duration: "2 分鐘",
-            tools: "普通椅子 ＋ 瑜珈墊",
+            stepTag: "Step 2｜呼吸與肩胛啟動",
+            name: "站姿 360° 肋骨定位 ＋ 彈力帶肩袖外旋與前鋸肌激活",
+            duration: "2.5 分鐘",
+            tools: "45kg 彈力帶（免門框手持）",
             detail:
-              "仰躺將雙小腿置於普通椅子上（髖膝呈 90°），雙手輕放側下肋。鼻吸 4 秒讓肋骨向兩側與地面貼合，嘴吐 6 秒感受肋骨下沉收納、腰部輕貼瑜珈墊，完成 6 個完整循環。",
-            videos: makeVideos(
-              "90-90 呼吸 肋骨外翻",
-              "90 90 呼吸 肋骨",
-              "90-90 breathing drill PRI ribcage",
-              "搜尋「金剛熊說康復 肋骨外翻 呼吸」",
-              [
-                {
-                  id: "AnvRX080sR4",
-                  label: "90-90 呼吸動作示範",
-                  author: "Athletic Edge Physical Therapy",
-                  title: "90/90 Wall Breathing"
-                },
-                {
-                  id: "cbHpVn_rAow",
-                  label: "金剛熊：改善肋骨外翻",
-                  author: "David Miao | 金剛熊說康復",
-                  title: "真正改善肋骨外翻的方法"
-                }
-              ]
-            )
-          },
-          {
-            name: "彈力帶肩袖外旋 ＋ 前鋸肌出拳激活",
-            duration: "3 分鐘",
-            tools: "彈力帶（或 2–3kg 輕啞鈴）",
-            detail:
-              "手肘夾於身側做彈力帶外旋 2×12 下，接著做 10 下標準前鋸肌推牆/站姿前推（把肩胛骨往前滑出包住肋骨），建立「動態肩胛滑動」的正確神經軌跡。",
+              "免躺地省時！先做 3 次站姿 360° 深吸慢吐把下肋骨對齊骨盆（45 秒）；接著雙手抓彈力帶做 15 下手肘夾身肩外旋＋10 下前鋸肌前推（肩胛往前滑出包住肋骨），讓肩袖與前鋸肌瞬間上線。",
             videos: makeVideos(
               "肩胛骨 前鋸肌 呼吸",
               "前鋸肌 肩胛穩定",
-              "band external rotation wall slide serratus",
-              "搜尋「金剛熊說康復 肩胛穩定 前鋸肌」",
+              "rotator cuff warmup band external rotation",
+              "搜尋「金剛熊說康復 前鋸肌 肋骨外翻」",
               [
                 {
-                  id: "7DqYesMRkzU",
-                  label: "彈力帶肩外旋示範",
-                  author: "Proformance Sports Rehab & Nutrition",
-                  title: "Shoulder External Rotation with Band"
-                },
-                {
                   id: "L2EZn2Ps_R8",
-                  label: "金剛熊：前鋸肌功能",
+                  label: "🐻 金剛熊：前鋸肌功能解析",
                   author: "David Miao | 金剛熊說康復",
                   title: "前鋸肌的主要功能，你知道是什麼嗎？"
+                },
+                {
+                  id: "cbHpVn_rAow",
+                  label: "🐻 金剛熊：肋骨對位修正",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "真正改善肋骨外翻的方法"
+                },
+                {
+                  id: "-NA8lUy5_Qc",
+                  label: "🏆 肩袖強化旗艦教學",
+                  author: "Jeremy Ethier",
+                  title: "The Best Rotator Cuff Strengthening Routine (BULLETPROOF YOUR SHOULDERS)"
+                }
+              ]
+            )
+          },
+          {
+            stepTag: "Step 3｜主項遞增暖身",
+            name: "30° 上斜啞鈴臥推 2 組遞增升溫（Ramp-up Sets）",
+            duration: "2.5 分鐘",
+            tools: "25kg 可調式啞鈴 × 2 ＋ 30° 健身椅",
+            detail:
+              "神經徵召與護肩效率最高的一步！直接拿今天第 1 主項執行：第 1 組用 50% 工作重量做 8 下（校對手肘 45° 箭頭軌跡與吸氣沉肋）→ 休 45 秒 → 第 2 組用 75% 重量做 4 下（帶爆發意圖喚醒快肌）→ 休 60 秒滿血開正式組。",
+            videos: makeVideos(
+              "臥推 呼吸 上胸",
+              "上斜啞鈴臥推 暖身",
+              "Jeff Nippard incline dumbbell press",
+              "進入第 1 主項前先確認上胸軌跡",
+              [
+                {
+                  id: "kmMa07SWcto",
+                  label: "🐻 金剛熊：精準練大上胸",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "想精準練大上胸？這樣做啞鈴臥推才有效！"
+                },
+                {
+                  id: "xGMqmmn5Z7Q",
+                  label: "🏆 科學實證：最佳上斜角度",
+                  author: "Jeff Nippard",
+                  title: "I Found The Best Incline For The Upper Chest"
                 }
               ]
             )
@@ -645,13 +686,13 @@
               [
                 {
                   id: "kmMa07SWcto",
-                  label: "金剛熊：精準練大上胸",
+                  label: "🐻 金剛熊：精準練大上胸",
                   author: "David Miao | 金剛熊說康復",
                   title: "想精準練大上胸？這樣做啞鈴臥推才有效！"
                 },
                 {
                   id: "xGMqmmn5Z7Q",
-                  label: "動作示範：最佳上斜角度",
+                  label: "🏆 科學實證：最佳上斜角度",
                   author: "Jeff Nippard",
                   title: "I Found The Best Incline For The Upper Chest"
                 }
@@ -660,23 +701,23 @@
           },
           {
             id: "d1-deficit-pushup",
-            name: "伏地挺身握把深層伏地挺身（可加彈力帶）",
-            enName: "Deficit Push-Up on Handles",
+            name: "水平握把深層伏地挺身（可加彈力帶繞背）",
+            enName: "Horizontal Deficit Push-Up on Handles",
             equipment: "伏地挺身握把 ＋ 瑜珈墊（進階加 45kg 彈力帶繞背）",
-            targetMuscles: ["胸大肌整體", "前鋸肌", "核心抗伸展"],
+            targetMuscles: ["中下胸大肌深拉伸", "前鋸肌（強化週六拳擊出拳）", "核心抗伸展"],
             sets: 3,
             reps: "10–15",
             rir: "1",
             restSeconds: 105,
             tempo: "2-1-X-0",
             whyHighROI:
-              "閉鎖鏈動作讓肩胛骨自由完成完整的前引與回縮（完美契合 David Miao 的肩胛胸廓節律），加上握把增加了額外 6–8 公分的底部拉伸行程，刺激感極強且手腕零壓力。",
+              "閉鎖鏈動作讓肩胛骨自由完成完整的前引與回縮（完美契合 David Miao 的護肩節律並強化週六拳擊出拳傳導），握把增加 6–8 公分底部深拉伸且手腕零壓力；維持水平角度專攻中下胸，避免腳踩高下斜反而燒乾前三角。",
             davidMiaoBreathing:
               "準備姿勢先吐氣把下肋骨收進腹腔、骨盆微後傾（不塌腰）；吸氣並有煞車下放 1.5–2.5 秒、底部不彈跳，感受橫膈膜打開與肩胛向內平順滑動；帶著爆發意圖推起並配合均勻吐氣，在頂峰順勢讓前鋸肌把身體多推高 2 公分，撐飽上背。",
             setupAndExecution: [
               "兩個伏地挺身握把略寬於肩，握把微內八約 15°（順應腕肘自然角度）。",
-              "雙腳併攏或與肩同寬踩穩，臀部與核心同時維持張力，使耳垂、肩峰、大轉子、外踝呈一直線。",
-              "下放時身體略微前傾，讓胸口落到兩握把連線的更下方（深度拉伸胸肌與前側筋膜），停頓 0.5 秒。",
+              "雙腳併攏或與肩同寬踩穩地面（維持水平身體角度，不踩高下斜），臀部與核心同時維持張力，使耳垂、肩峰、大轉子、外踝呈一直線。",
+              "下放時身體略微前傾，讓胸口落到兩握把連線的更下方（深度拉伸中下胸與前側筋膜），停頓 0.5–1 秒不彈跳。",
               "推起至手臂伸直後，不聳肩地將肩胛骨微向前推開（Protraction），徹底啟動前鋸肌。"
             ],
             commonMistakes: [
@@ -684,24 +725,24 @@
               "錯誤：只做上半程，沒善用握把深度 → 修正：下放有煞車控制（想修軌跡時才短暫啟用 3–4 秒慢離心工具），讓胸口平穩低於握把高度且底部不彈跳。"
             ],
             loadAdjustment:
-              "若自重超過 15 下仍很輕鬆，將 45kg 彈力帶（或先對折/輕阻力段）雙手握住繞過上背做「負重彈力帶伏地挺身」，將雙腳踩上普通椅子變成下斜深層伏地挺身，或暫時啟用 3–4 秒慢離心工具；若第 3 組力竭掉到 8 下以下且塌腰，先改回平地徒手或膝跪姿保持核心不漏氣。",
+              "若自重做滿 3×15（RIR 1）仍輕鬆，將 45kg 彈力帶雙手握住繞過上背做「負重彈力帶水平握把伏地挺身」，或搭配底部停頓 1.5 秒／3–4 秒慢離心／1.5 次數法破限（不建議改下斜踩椅以免前三角過勞）；若第 3 組掉到 8 下以下且塌腰，先改回徒手保持核心不漏氣。",
             videos: makeVideos(
               "伏地挺身 肩胛",
               "伏地挺身 核心 肩痛",
-              "Jeff Nippard deficit push up",
+              "perfect push up form calisthenicmovement",
               "搜尋「金剛熊說康復 俯臥撐」與「前鋸肌」",
               [
                 {
-                  id: "Ed38v7kcgXM",
-                  label: "動作示範：深層伏地挺身",
-                  author: "Ryan McCaffrey",
-                  title: "Push-Up vs Deficit Push-Up: What’s the Difference and Why It Matters"
-                },
-                {
                   id: "IU33-3iecDc",
-                  label: "金剛熊：護肘修正解析",
+                  label: "🐻 金剛熊：俯臥撐護肘解析",
                   author: "David Miao | 金剛熊說康復",
                   title: "每次做完俯臥撐，肘關節都很不舒服？原因就在這！"
+                },
+                {
+                  id: "IODxDxX7oi4",
+                  label: "🏆 全球最高觀看：完美伏地挺身",
+                  author: "Calisthenicmovement",
+                  title: "The Perfect Push Up | Do it right!"
                 }
               ]
             )
@@ -740,16 +781,16 @@
               "搜尋「金剛熊說康復 肩部訓練 啞鈴握法」",
               [
                 {
-                  id: "5linCd19u0c",
-                  label: "動作示範：坐姿肩推正誤",
-                  author: "@BodyHabitDaily",
-                  title: "Seated Dumbbell Shoulder Press: Wrong vs Correct"
-                },
-                {
                   id: "QvWnnrKNBoU",
-                  label: "金剛熊：啞鈴握法與肩部",
+                  label: "🐻 金剛熊：啞鈴握法與肩部",
                   author: "David Miao | 金剛熊說康復",
                   title: "啞鈴握錯了！肩部訓練效果全白費？"
+                },
+                {
+                  id: "qEwKCR5JCog",
+                  label: "🏆 全球最高觀看：啞鈴肩推示範",
+                  author: "ScottHermanFitness",
+                  title: "How To: Dumbbell Shoulder Press"
                 }
               ]
             )
@@ -788,16 +829,22 @@
               "搜尋「金剛熊說康復 側平舉」",
               [
                 {
-                  id: "HeovYNoZDRg",
-                  label: "動作示範：科學側平舉",
-                  author: "Jeff Nippard",
-                  title: "A Better Way To Do Lateral Raises"
-                },
-                {
                   id: "3jFWllx19P0",
-                  label: "金剛熊：手腕對位細節",
+                  label: "🐻 金剛熊：手腕對位細節",
                   author: "David Miao | 金剛熊說康復",
                   title: "側平舉沒感覺？因為你的手腕在“打架”！"
+                },
+                {
+                  id: "Qu_lVrPKJcA",
+                  label: "🐻 金剛熊：別再聳肩做側平舉",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "別在聳肩了！側平舉這樣做才對！"
+                },
+                {
+                  id: "HeovYNoZDRg",
+                  label: "🏆 全球最高觀看：科學側平舉",
+                  author: "Jeff Nippard",
+                  title: "A Better Way To Do Lateral Raises"
                 }
               ]
             )
@@ -836,73 +883,85 @@
               "搜尋「金剛熊說康復 臂屈伸」與「過頭三頭伸展」",
               [
                 {
-                  id: "b_r_LW4HEcM",
-                  label: "動作示範：過頭三頭屈伸",
-                  author: "Andrew Kwong (DeltaBolic)",
-                  title: "The PERFECT Overhead DB Tricep Extension"
-                },
-                {
                   id: "Gmp3VgWgQkI",
-                  label: "金剛熊：長頭訓練黃金法則",
+                  label: "🐻 金剛熊：長頭訓練黃金法則",
                   author: "David Miao | 金剛熊說康復",
                   title: "頸後臂屈伸，雙手不如單手！揭秘長頭訓練的黃金法則"
+                },
+                {
+                  id: "-Vyt2QdsR7E",
+                  label: "🏆 全球高觀看：過頭三頭屈伸",
+                  author: "ScottHermanFitness",
+                  title: "How To: Standing Overhead Dumbbell Tricep Extension"
                 }
               ]
             )
           },
           {
-            id: "d1-band-pushdown",
-            name: "彈力帶三頭下壓（穩定肘關節收尾）",
-            enName: "Resistance Band Triceps Pushdown",
-            equipment: "45kg 彈力帶（固定於門頂或高處）",
-            targetMuscles: ["肱三頭肌外側頭與內側頭"],
+            id: "d1-chest-kickback",
+            name: "45° 胸靠上斜凳啞鈴三頭後踢（免門框頂峰收尾）",
+            enName: "45° Chest-Supported Dumbbell Triceps Kickback",
+            equipment: "6kg 可調式啞鈴 × 2 ＋ 健身椅（調至 45°）",
+            targetMuscles: ["肱三頭肌外側頭與內側頭", "長頭頂峰完全縮短張力"],
             sets: 3,
             reps: "15–20",
             rir: "0–1",
             restSeconds: 60,
             tempo: "2-0-X-1",
             whyHighROI:
-              "利用彈力帶在「頂峰收縮（手臂伸直端）」阻力最大的特性，與前一個過頭伸展（底部拉伸阻力最大）形成完美的阻力曲線互補！",
+              "完全免門框的最佳三頭收尾神招！完美取代門框彈力帶下壓的「頂峰完全伸直最大張力」阻力曲線，與前一個過頭屈伸（底部拉伸最大）形成 100% 互補；胸靠 45° 斜凳徹底鎖死下背零甩腰，也徹底避開椅子三頭撐體的肩前囊夾擠風險。",
             davidMiaoBreathing:
-              "站姿雙腳微前後分立、足底三點踩穩；吐氣時手臂往下壓直並順勢讓核心收緊，吸氣時有煞車控制回放至前臂與地面平行偏上，上臂全程輕貼側肋、不聳肩不前扣。",
+              "俯趴於 45° 斜凳上，胸口輕貼椅墊、下肋骨自然收穩不拱腰、雙肩遠離耳朵；吐氣時帶著果斷意圖將前臂往後方伸直並於頂點鎖停 1 秒榨乾三頭外側頭，吸氣有煞車控制 1.5–2.5 秒下放回 90°，大臂全程平齊軀幹不掉肘、不聳肩。",
             setupAndExecution: [
-              "將彈力帶繞過門框上方（門關緊鎖好或使用門錨）或高處堅固支點。",
-              "雙手握住彈力帶兩端，身體微前傾 10°，手肘固定在腰側兩旁。",
-              "保持手腕中立不彎折，吐氣帶著爆發意圖將雙手果斷往下壓到底並微往兩側分開，頂峰停留 1 秒擠壓三頭外側頭。",
-              "吸氣有煞車控制 1.5–2.5 秒回放到手肘彎曲約 100–110°（不讓彈力帶反彈、保持張力不鬆掉）。"
+              "健身椅調至 45°，雙腳踩穩後方地面，俯趴讓胸骨平貼椅背上緣、頸椎保持自然延長不仰頭。",
+              "雙手各持輕重量 6kg 可調式啞鈴（建議 3–5kg 起手），先將大臂抬至與軀幹平行並輕夾於身體兩側（不刻意硬抬高過背線以免聳肩）。",
+              "吐氣果斷伸直手肘將啞鈴往後方踢出至手臂完全打直，頂峰停滿 1 秒感受三頭肌強烈收縮泵感。",
+              "吸氣有煞車控制 1.5–2.5 秒彎曲手肘放回約 90°（切忌往前甩過頭變成靠慣性擺盪）。"
             ],
             commonMistakes: [
-              "錯誤：肩膀往前內扣壓下去 → 修正：挺出胸骨但不聳肩，只動肘關節。",
-              "錯誤：手腕過度勾起或壓彎 → 修正：前臂與拳背成一直線。"
+              "錯誤：重量拿太重導致大臂跟著上下甩動或聳肩 → 修正：降到 3–4kg，把大臂像釘子一樣釘在身側平行線，只動肘關節。",
+              "錯誤：頂點沒停頓急著放下來 → 修正：此動作精華全在最後 15° 伸直位，務必每下頂峰停滿 1 秒。"
             ],
             loadAdjustment:
-              "透過「手握彈力帶的位置高低」微調阻力：握越高阻力越大、握越低越輕。每次 3×20 都能完整頂峰停留 1 秒時，將握點往上移 5–8 公分。",
+              "6kg 可調式啞鈴的完美舞台！請從 3–4kg 起跳，做到 3×20 且每下頂峰停滿 1 秒、零甩臂零聳肩後，才單手微調加 0.5–1kg（最高到 6kg 已經非常炸裂）。",
             videos: makeVideos(
-              "三頭肌 握姿",
-              "三頭肌 手腕 肩前扣",
-              "band triceps pushdown form",
-              "搜尋「金剛熊說康復 肘關節超伸」",
+              "三頭肌 臂屈伸",
+              "肱三頭肌 肘關節",
+              "chest supported dumbbell tricep kickback form",
+              "搜尋「金剛熊說康復 肱三頭肌」與「Chest-Supported Triceps Kickback」",
               [
                 {
-                  id: "PtHlGbiCglY",
-                  label: "動作示範：彈力帶三頭下壓",
-                  author: "Go with JO FITNESS",
-                  title: "Triceps Pushdown Mistakes | Fix Your Form with Resistance Bands"
+                  id: "lgHTWU2Iseo",
+                  label: "🐻 金剛熊：效果炸裂的三頭肌訓練",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "效果炸裂的肱三頭肌訓練！"
                 },
                 {
-                  id: "XLJlQ3tqBWI",
-                  label: "金剛熊：肘關節超伸保護",
-                  author: "David Miao | 金剛熊說康復",
-                  title: "如果遇到肘關節超伸的會員，你會帶她怎麼訓練？"
+                  id: "rCp0ttMPflc",
+                  label: "🏆 專項示範：胸靠上斜三頭後踢",
+                  author: "Testosterone Nation",
+                  title: "The Chest-Supported Triceps Kickback"
+                },
+                {
+                  id: "6SS6K3lAwZ8",
+                  label: "🏆 全球高觀看：啞鈴三頭後踢細節",
+                  author: "ScottHermanFitness",
+                  title: "How To: Tricep Kickback (Dumbbell)"
                 }
               ]
             )
           }
         ],
         cooldown: {
-          title: "推日降壓收操（5 分鐘）",
-          detail:
-            "瑜珈墊仰臥 90-90 呼吸 10 次（吸 4 秒、吐 6–8 秒），把推日緊繃的胸廓與交感神經降回副交感狀態；再用滾筒輕滾胸側與背闊 2 分鐘。"
+          title: "推日降壓收操（4 分鐘）",
+          duration: "4 分鐘",
+          detail: "趁胸肩與三頭體溫最高時完成靜態伸展，再用靠椅 90-90 慢吐氣把心率與皮質醇切回副交感恢復模式。",
+          items: [
+            { name: "靠牆轉體胸大肌伸展（免門框）", duration: "各側 30 秒", seconds: 30, cue: "前臂平貼牆面微屈肘，身體輕轉向對側，沉肩配合慢吐氣拉伸胸大肌與胸小肌。" },
+            { name: "過頭三頭肌溫和伸展", duration: "各側 30 秒", seconds: 30, cue: "單手舉高屈肘摸上背，另一手輕壓手肘，保持下肋骨微收不挺腰。" },
+            { name: "靠椅 90-90 慢吐降壓呼吸", duration: "6 次循環（約 90 秒）", seconds: 90, cue: "鼻吸 4 秒打開側肋、嘴慢吐 6–8 秒放掉胸肩張力，快速把神經拉回副交感模式。" }
+          ],
+          linkSexualHealth: false
         }
       },
 
@@ -910,61 +969,97 @@
         id: "day-2",
         code: "PULL",
         title: "Day 2｜拉日（背闊、中上背、後三角、二頭）",
-        subtitle: "先建腹內壓地基 × 不聳肩精準拉背 × 長肌長度二頭彎舉",
-        recommendedDay: "週二 19:15–20:35",
-        estimatedMinutes: 80,
-        focusMuscles: ["背闊肌", "中下斜方肌與菱形肌", "後三角肌", "肱二頭肌"],
+        subtitle: "100% 免門框拉背系統 × 仰臥背闊拉舉＋坐姿面拉 × 練後直連 10m 髖骨盆活化",
+        recommendedDay: "週二 19:15–20:27",
+        estimatedMinutes: 72,
+        focusMuscles: ["背闊肌（划船＋仰臥拉舉）", "中下斜方肌與菱形肌", "後三角與肩外旋", "肱二頭肌長短頭"],
         prepRoutine: [
           {
-            name: "單按摩球／滾筒闊背肌與胸椎打開",
-            duration: "4 分鐘",
-            tools: "按摩滾筒 ＋ 單按摩球",
+            stepTag: "Step 1｜微解鎖",
+            name: "滾筒闊背肌微鬆解 ＋ 花生球胸椎打開",
+            duration: "2 分鐘",
+            tools: "按摩滾筒 ＋ 雙按摩球",
             detail:
-              "側躺用滾筒滾壓腋下後側（闊背肌與大圓肌）各側 45 秒，手腕朝上舉高配合深吸深吐；若上背偏緊，再用雙按摩球滾動胸椎 1 分鐘，恢復拉背所需的胸椎微伸展空間。",
+              "側躺滾壓腋下後側闊背肌與大圓肌各側 35 秒（大拇指朝天配合慢吐氣）；接著花生球鬆動胸椎中段 40 秒，打開拉背所需的胸椎微伸展空間。",
             videos: makeVideos(
               "背 呼吸 放鬆",
-              "闊背肌 滾筒 放鬆",
-              "latissimus dorsi foam roller thoracic mobility",
+              "胸椎靈活性 闊背肌",
+              "thoracic spine mobility lat release",
               "搜尋「金剛熊說康復 胸椎靈活性」",
               [
                 {
-                  id: "OBubNankJuY",
-                  label: "滾筒闊背肌放鬆示範",
-                  author: "Strive PT and Training",
-                  title: "Lat Release - Foam Roller"
-                },
-                {
                   id: "ubdPUivHVpI",
-                  label: "金剛熊：胸椎靈活性測試",
+                  label: "🐻 金剛熊：胸椎靈活性測試",
                   author: "David Miao | 金剛熊說康復",
                   title: "干貨測試：一招看懂你的胸椎到底能不能轉得動！"
+                },
+                {
+                  id: "SQg0-cjg3Ag",
+                  label: "🐻 金剛熊：胸椎鬆動改善駝背",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "胸椎訓練教學-改善駝背問題"
+                },
+                {
+                  id: "5wv670fHuG4",
+                  label: "🏆 胸椎活動度旗艦示範",
+                  author: "Squat University",
+                  title: "The Ultimate Thoracic Mobility Routine (Get Rid of Stiffness Fast!)"
                 }
               ]
             )
           },
           {
-            name: "靠椅 90-90 呼吸 ＋ 彈力帶肩胛後縮與下壓活化",
-            duration: "4 分鐘",
-            tools: "普通椅子 ＋ 彈力帶",
+            stepTag: "Step 2｜呼吸與沉肩啟動",
+            name: "站姿 360° 呼吸定位 ＋ 彈力帶不聳肩斜下拉開",
+            duration: "2.5 分鐘",
+            tools: "45kg 彈力帶（免門框手持）",
             detail:
-              "先做 5 次 90-90 呼吸找回腹壓；接著雙手輕拉彈力帶做 2×12 下「不聳肩斜下引」（Band Pull-Apart 微斜下軌道），教導下斜方肌先把肩膀壓離耳朵。",
+              "站姿 3 次 360° 呼吸把肋骨收回骨盆上方（45 秒）；接著雙手反握彈力帶做 2×12 下微斜向下拉開（Band Pull-Apart），叫醒下斜方肌先把肩膀壓離耳朵，關掉上斜方肌代償。",
             videos: makeVideos(
-              "坐姿划船 呼吸",
-              "下斜方肌 肩胛 呼吸",
+              "上斜方肌 下斜方肌 肩胛",
+              "上斜方肌緊張 呼吸",
               "band pull apart scapular depression",
               "搜尋「金剛熊說康復 上斜方肌緊張」",
               [
                 {
-                  id: "bNDy6eCz_Sg",
-                  label: "金剛熊：呼吸應用重置",
-                  author: "David Miao | 金剛熊說康復",
-                  title: "坐姿推胸之前，呼吸的應用相當重要"
-                },
-                {
                   id: "UrRL081kjOU",
-                  label: "金剛熊：降上斜方肌張力",
+                  label: "🐻 金剛熊：降上斜方肌張力",
                   author: "David Miao | 金剛熊說康復",
                   title: "真正解決上斜方肌緊張的方法"
+                },
+                {
+                  id: "bNDy6eCz_Sg",
+                  label: "🐻 金剛熊：訓前呼吸重置",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "坐姿推胸之前，呼吸的應用相當重要"
+                }
+              ]
+            )
+          },
+          {
+            stepTag: "Step 3｜主項遞增暖身",
+            name: "45° 胸靠上斜凳啞鈴划船 2 組遞增升溫",
+            duration: "2.5 分鐘",
+            tools: "25kg 可調式啞鈴 × 2 ＋ 45° 健身椅",
+            detail:
+              "直接趴上 45° 斜凳做第 1 主項：50% 工作重量 × 8 下（抓準「手指勾握＋先沉肩再拉手肘」）→ 休 45 秒 → 75% 重量 × 4 下（頂峰微停 1 秒喚醒中背）→ 休 60 秒進正式組。",
+            videos: makeVideos(
+              "划船 握法 背肌",
+              "划船 姿勢 練背",
+              "chest supported dumbbell row form",
+              "暖身時重點校對沉肩與勾握",
+              [
+                {
+                  id: "9VNvPkF-898",
+                  label: "🐻 金剛熊：划船姿勢不對等於白練",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "划船姿勢不對，練背等於白練！"
+                },
+                {
+                  id: "2ByilQ4NaAs",
+                  label: "🏆 動作示範：胸靠啞鈴划船",
+                  author: "Andrew Kwong (DeltaBolic)",
+                  title: "The PERFECT Chest-Supported Dumbbell Rows"
                 }
               ]
             )
@@ -1005,14 +1100,20 @@
               "搜尋「金剛熊說康復 劃船 握法」",
               [
                 {
+                  id: "9VNvPkF-898",
+                  label: "🐻 金剛熊：划船姿勢不對等於白練",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "划船姿勢不對，練背等於白練！"
+                },
+                {
                   id: "2ByilQ4NaAs",
-                  label: "動作示範：胸靠啞鈴划船",
+                  label: "🏆 動作示範：胸靠啞鈴划船",
                   author: "Andrew Kwong (DeltaBolic)",
                   title: "The PERFECT Chest-Supported Dumbbell Rows"
                 },
                 {
                   id: "qdtTTtro_To",
-                  label: "金剛熊：划船背部發力",
+                  label: "🐻 金剛熊：划船背部發力",
                   author: "David Miao | 金剛熊說康復",
                   title: "這樣練槓鈴劃船，背部肌肉怎麼可能練不大？"
                 }
@@ -1054,109 +1155,115 @@
               [
                 {
                   id: "An1uqH75Gi4",
-                  label: "金剛熊：單臂划船軌跡",
+                  label: "🐻 金剛熊：單臂划船軌跡",
                   author: "David Miao | 金剛熊說康復",
                   title: "錯誤的單臂啞鈴划船，根本練不大背部肌肉！"
                 },
                 {
-                  id: "yZ5ZVdKJtYc",
-                  label: "動作示範：啞鈴划船",
-                  author: "Jeff Nippard Clips",
-                  title: "DUMBELL ROWS #backday #bodybuilding"
+                  id: "pYcpY20QaE8",
+                  label: "🏆 全球最高觀看：單臂啞鈴划船",
+                  author: "ScottHermanFitness",
+                  title: "How To: Dumbbell Bent-Over Row (Single-Arm)"
                 }
               ]
             )
           },
           {
-            id: "d2-band-pullover",
-            name: "高點彈力帶直臂下壓（純背闊肌孤立）",
-            enName: "Band Straight-Arm Pulldown",
-            equipment: "45kg 彈力帶（固定於高處門頂）",
-            targetMuscles: ["背闊肌（完全排除二頭肌參與）"],
+            id: "d2-db-pullover",
+            name: "平板啞鈴仰臥拉舉（免門框背闊肌軌道版）",
+            enName: "Flat Dumbbell Pullover (Lat-Focused Track)",
+            equipment: "25kg 可調式啞鈴 × 1（12–16kg 起手）＋ 健身椅（平放）",
+            targetMuscles: ["背闊肌過頭深拉伸（完全排除二頭肌參與）", "前鋸肌與肋骨穩定"],
             sets: 3,
             reps: "12–15",
             rir: "1",
             restSeconds: 75,
-            tempo: "2-1-X-1",
+            tempo: "2-1-X-0",
             whyHighROI:
-              "沒有固定器械滑輪時，這是居家最純粹的「肩伸」背闊肌動作，能教會神經系統怎麼繞過二頭肌直接啟動背闊。",
+              "居家免門框取代高點直臂下壓的最強平替！精準補上「肩伸過頭拉伸」軌道且 100% 排除二頭肌疲勞，在背闊肌被拉到最長的瞬間提供極強的拉伸介導肥大（SMH）訊號，與前兩動水平划船零重複。",
             davidMiaoBreathing:
-              "站姿微屈髖（臀部微後推約 20°），先吐氣收住下肋骨避免拱腰；吸氣時雙手舉至高點斜前方，感受腋下與後側胸廓被拉開；吐氣時下壓彈力帶至大腿兩側，肋骨持續保持下沉不外翻。",
+              "這動作最忌下放過頭時肋骨猛然向上頂飛、腰椎懸空反弓！下放前先輕吐氣把下肋骨收進腹腔固定；吸氣並有煞車不拖戲（1.5–2.5 秒）往頭後方緩慢延伸，當感覺下肋骨快被扯離椅背即為你的專屬最低點（微停 0.5 秒不彈跳）；吐氣想著「用兩側腋下往下壓」拉回至額頭～鎖骨正上方即停。",
             setupAndExecution: [
-              "將彈力帶固定於高處（門頂或高橫樑），後退幾步至手臂舉在斜上方 135° 時仍有張力。",
-              "手肘保持微彎固定（約 15° 鎖定角度，過程中不再彎曲）。",
-              "在高點拉伸位微停不彈跳，吐氣帶著爆發意圖「把兩邊腋下夾緊擠碎橘子」，用手臂外側往下往後果斷壓向大腿褲縫。",
-              "停頓 1 秒擠壓背闊肌，再有煞車不拖戲地控制 1.5–2.5 秒回放到頭部斜前方拉伸位置，不讓彈力帶反彈。"
+              "縱向平躺於平板健身椅（臀部、上背與後腦勺貼穩椅面），雙腳全腳掌踩實地面建立核心支撐。",
+              "雙手呈鑽石掌托住單隻啞鈴的內側圓片，將啞鈴舉至額頭／鎖骨正上方；**關鍵背闊軌道**：鎖定手肘微彎約 15–20° 且**微微內收（不可外展成練胸軌道）**。",
+              "先微收下肋骨，吸氣有煞車（1.5–2.5 秒）將啞鈴沿圓弧往頭後方深層延伸，感受到腋下與背闊肌兩側像弓弦被拉開（肋骨剛要頂飛前即停，微停 0.5 秒不彈跳）。",
+              "吐氣帶著果斷意圖用背闊肌把大臂往下壓回，拉到**額頭～鎖骨正上方即停**（再往前拉過胸口就會變沒張力且胸肌搶戲）。"
             ],
             commonMistakes: [
-              "錯誤：站太直並用腰往後反弓下壓 → 修正：微屈髖並收緊前側腹壁。",
-              "錯誤：變成三頭肌下壓（手肘一直伸直彎曲） → 修正：固定肘角度，只動肩關節。"
+              "錯誤：手肘大幅往外張開、拉到肚子上方 → 修正：那會變成練胸軌跡！務必讓手肘微內收指向前方，且只拉到額頭～鎖骨上方保持持續背闊張力。",
+              "錯誤：下放太低導致狂拱腰、肩前側不適 → 修正：以「肋骨不頂飛、肩關節舒適」為最低點深度。"
             ],
             loadAdjustment:
-              "透過往後退半步或握高一點增加阻力；若壓到底時覺得頸前側用力或憋氣，往前站半步降低拉力。",
+              "建議單隻啞鈴 12–16kg 起跳先校對背闊發力與肋骨控制；全部 3×15 都能鎖住下肋骨且在最低點穩停 0.5 秒後，每次加 2kg（最高可推進至 25kg 單隻滿載）。",
             videos: makeVideos(
-              "背闊肌 發力 直臂",
-              "背闊肌 下壓 呼吸",
-              "straight arm pulldown band lats",
-              "搜尋「金剛熊說康復 背闊肌 呼吸」",
+              "背闊肌 呼吸 練背",
+              "仰臥啞鈴拉舉 背闊肌",
+              "dumbbell pullover lats form",
+              "搜尋「金剛熊說康復 背肌 呼吸」與「Dumbbell Pullover Lats」",
               [
                 {
-                  id: "suDvuvet9zU",
-                  label: "動作示範：彈力帶直臂下壓",
-                  author: "Clench Fitness",
-                  title: "Banded Straight Arm Lat Pulldown"
+                  id: "L07ZW7jdsTc",
+                  label: "🐻 金剛熊：呼吸對了背肌刺激翻倍",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "呼吸對了，背肌刺激翻倍！"
                 },
                 {
-                  id: "AF9iEy3vc3Y",
-                  label: "金剛熊：背闊與胸曲呼吸",
-                  author: "David Miao | 金剛熊說康復",
-                  title: "大多人練不到下背肌肉的真正原因"
+                  id: "tpLnfSQJ0gg",
+                  label: "🏆 全球高觀看：啞鈴仰臥拉舉示範",
+                  author: "ScottHermanFitness",
+                  title: "How To: Dumbbell Pull-Over"
+                },
+                {
+                  id: "5YStMv6m2g8",
+                  label: "🏆 軌跡必看：拉舉練胸 vs 練背差異",
+                  author: "Muscle & Strength",
+                  title: "Dumbbell Pullover: Chest or Back Exercise?"
                 }
               ]
             )
           },
           {
-            id: "d2-band-facepull",
-            name: "彈力帶面拉（肩外旋＋後束姿勢救星）",
-            enName: "Resistance Band Face Pull with External Rotation",
-            equipment: "45kg 彈力帶（固定於胸口至額頭高度）",
+            id: "d2-seated-facepull",
+            name: "坐姿彈力帶面拉（免門框肩外旋＋後束救星）",
+            enName: "Seated Resistance Band Face Pull",
+            equipment: "45kg 彈力帶（坐姿套雙腳足弓中段，完全免門框）＋ 瑜珈墊",
             targetMuscles: ["後三角肌", "棘下肌與小圓肌（肩袖外旋肌）", "中下斜方肌"],
             sets: 3,
             reps: "15–20",
             rir: "1–2",
             restSeconds: 65,
-            tempo: "2-1-1-1",
+            tempo: "2-0-1-1",
             whyHighROI:
-              "每個現代久坐上班族與推舉訓練者必備的康復＋美背動作！平衡大量臥推帶來的內旋肌張力，強化肩袖穩定並拉開圓肩。",
+              "無需任何門框的姿勢救星！坐姿將彈力帶繞過雙腳足弓即可隨時執行，精準平衡推日累積的肩內旋緊繃、強化肩袖外旋與後束，對長期用電腦的圓肩體態立竿見影。",
             davidMiaoBreathing:
-              "雙腳前後站穩，切忌在拉向臉部時刻意挺腰頂出肋骨！吸氣手臂向前伸展；吐氣將彈力帶拉向額頭兩側並做「雙手展示二頭肌（W 字外旋）」動作，保持頸部完全放鬆。",
+              "長坐於瑜珈墊上，坐骨扎實坐直（膝蓋可微彎避免膕繩肌太緊導致圓腰），先吐氣把下肋骨收在骨盆正上方；拉向雙耳兩側時順暢吐氣並做 W 字肩外旋，全程保持下巴微收、頸前與上斜方肌放鬆；吸氣有煞車控制回放。",
             setupAndExecution: [
-              "彈力帶固定在約鎖骨到額頭高度，雙手採對握或正手寬握。",
-              "後退建立張力，肩膀主動下沉遠離耳朵。",
-              "吐氣將彈力帶拉向額頭/雙耳兩側，同時把大拇指往後方旋轉（讓手背朝向牆後），手肘保持略低於肩。",
-              "在 W 字頂點停留 1 秒感受上背與肩後側發熱，吸氣有煞車控制 1.5–2.5 秒回原位。"
+              "坐於瑜珈墊，雙腿向前伸直微屈膝，將 45kg 彈力帶穩固繞在雙腳足弓中段（確保腳掌微勾防止彈力帶滑脫！）。",
+              "雙手採中立對握或正手握緊彈力帶兩側，脊柱向上延伸挺直、雙肩主動沉離耳朵。",
+              "吐氣將彈力帶往額頭與雙耳兩側拉開，同時順勢將大拇指往後方旋轉（讓手背朝後、呈現雙手展示二頭肌的 W 字外旋姿）。",
+              "在頂點停頓 1 秒感受肩膀後側與上背發熱，吸氣有煞車控制 1.5–2.5 秒回到起始位置（不讓帶子扯回圓肩）。"
             ],
             commonMistakes: [
-              "錯誤：拉的時候頭往前伸去湊彈力帶（烏龜頸） → 修正：收下巴讓後腦勺往後推。",
-              "錯誤：用力過猛變成仰身借力 → 修正：這是精細康復與後束雕琢動作，務必輕柔控制。"
+              "錯誤：拉的時候頭往前伸（烏龜頸）或整個人往後躺倒借力 → 修正：後腦勺微後收、軀幹像木樁固定，只用後束與肩外旋拉動。",
+              "錯誤：彈力帶沒套穩足弓滑掉 → 修正：穿運動鞋或確保腳趾上勾牢牢卡在足弓凹處。"
             ],
             loadAdjustment:
-              "永遠把品質與肩袖外旋感受放第一位。做滿 3×20 且斜方肌上束毫無緊繃，才退後半步增加彈性張力。",
+              "永遠以肩袖外旋清晰感受與不聳肩為優先。透過手握靠近腳尖（更重）或靠近身體（較輕）無級調整阻力；穩做 3×20 且頂峰停滿 1 秒再往前握 5 公分。",
             videos: makeVideos(
-              "肩袖 外旋 面拉",
-              "圓肩 肩袖 外旋",
-              "Jeff Cavaliere face pull band form",
-              "搜尋「金剛熊說康復 肩外旋」",
+              "肩外旋 背部 後束",
+              "坐姿彈力帶面拉 肩外旋",
+              "seated band face pull external rotation",
+              "已置頂您指定的 TeamJoined TV 坐姿彈力帶面拉示範，並附金剛熊肩外旋解析",
               [
                 {
-                  id: "m8s7cblgdDQ",
-                  label: "動作示範：彈力帶面拉",
-                  author: "In Depth Fitness",
-                  title: "Banded face pull to external rotation"
+                  id: "f5hh1OOoKjg",
+                  label: "⭐ 指定示範：坐姿彈力繩臉拉",
+                  author: "TeamJoined TV",
+                  title: "03 彈力繩臉拉 band face pull"
                 },
                 {
                   id: "-lvhe5z0vCo",
-                  label: "金剛熊：肩外旋解鎖背部",
+                  label: "🐻 金剛熊：肩外旋解鎖背部",
                   author: "David Miao | 金剛熊說康復",
                   title: "拒絕下背空蕩蕩！掌握肩外旋細節，瞬間解鎖背部聖誕樹"
                 }
@@ -1197,16 +1304,16 @@
               "搜尋「金剛熊說康復 彎舉 手腕」",
               [
                 {
-                  id: "Mv-KfOHYnGg",
-                  label: "動作示範：牧師板彎舉",
-                  author: "TylerPath",
-                  title: "If you Avoid Doing this on Preacher Curl There is No Point"
-                },
-                {
                   id: "VJtS3fw3IdU",
-                  label: "金剛熊：手腕力量傳導",
+                  label: "🐻 金剛熊：手腕力量傳導",
                   author: "David Miao | 金剛熊說康復",
                   title: "二頭肌沒感覺？別再甩大重量了，先看看你的手腕！"
+                },
+                {
+                  id: "Mv-KfOHYnGg",
+                  label: "🏆 動作示範：牧師板彎舉要點",
+                  author: "TylerPath",
+                  title: "If you Avoid Doing this on Preacher Curl There is No Point"
                 }
               ]
             )
@@ -1245,43 +1352,56 @@
               "搜尋「Jeff Nippard incline curl」與「金剛熊說康復 二頭肌」",
               [
                 {
-                  id: "ZQW-4wZmWK0",
-                  label: "動作示範：上斜啞鈴彎舉",
-                  author: "GainLords / Jeff Nippard",
-                  title: "Jeff Nippard Rates Incline Curls"
+                  id: "E5nnpIrMU3k",
+                  label: "🐻 金剛熊：一隻啞鈴練大二頭",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "一隻啞鈴，練大肱二頭肌。"
                 },
                 {
-                  id: "VJtS3fw3IdU",
-                  label: "金剛熊：手腕力線細節",
-                  author: "David Miao | 金剛熊說康復",
-                  title: "二頭肌沒感覺？別再甩大重量了，先看看你的手腕！"
+                  id: "DCe8f6vMe9A",
+                  label: "🏆 旗艦示範：上斜彎舉正確姿勢",
+                  author: "ATHLEAN-X™",
+                  title: "Stop Screwing Up Incline Dumbbell Curls (PROPER FORM!)"
+                },
+                {
+                  id: "soxrZlIl35U",
+                  label: "🏆 全球高觀看：上斜啞鈴彎舉",
+                  author: "ScottHermanFitness",
+                  title: "How To: Seated Incline Dumbbell Bicep Curl"
                 }
               ]
             )
           }
         ],
         cooldown: {
-          title: "拉日降壓收操（5 分鐘）",
-          detail:
-            "前臂屈肌伸展各 30 秒 ＋ 嬰兒式（雙手往斜前延伸）配合 8 次深吸慢吐，充分釋放背闊肌與豎脊肌張力。"
+          title: "拉日降壓收操 ＋ 週二 10 分鐘髖骨盆專項（4 + 10 分鐘）",
+          duration: "4 分鐘 ＋ 10 分鐘專項",
+          detail: "先釋放握力前臂與背闊肌張力，再趁體溫升高直接銜接每週第 1 次「10 分鐘髖骨盆彈性活化」。",
+          items: [
+            { name: "前臂屈肌與二頭溫和伸展", duration: "各側 25 秒", seconds: 25, cue: "掌心朝前伸直手肘輕拉手指，釋放划船與彎舉累積的握力緊繃。" },
+            { name: "寬膝嬰兒式斜前延伸（背闊＋反向凱格爾）", duration: "60 秒", seconds: 60, cue: "雙手往左前／右前各延伸 30 秒拉開背闊肌，吸氣同步放開骨盆底肌。" },
+            { name: "週二專項銜接：10 分鐘髖骨盆彈性活化", duration: "10 分鐘", seconds: 600, cue: "直接點擊下方按鈕前往專區，完成骨盆時鐘臀橋＋青蛙式開髖＋半跪髖屈肌。" }
+          ],
+          linkSexualHealth: true
         }
       },
 
       {
         id: "day-3",
         code: "LEGS",
-        title: "Day 3｜腿日 A（股四頭主導＋下肢功能鏈整合）",
-        subtitle: "足底三點扎根 × 骨盆瞬間歸位熱身 × 無傷膝腰深蹲系統",
-        recommendedDay: "週三 19:15–20:40",
-        estimatedMinutes: 85,
-        focusMuscles: ["股四頭肌", "臀大肌與臀中肌", "膕繩肌輔助", "核心抗伸展"],
+        title: "Day 3｜腿日 A（股四頭主導＋分腿蹲＋RDL＋臀推＋小腿）",
+        subtitle: "足底三點扎根 × 骨盆歸位快速開機 × 雙邊＋單邊下肢全覆蓋",
+        recommendedDay: "週三 19:15–20:33",
+        estimatedMinutes: 78,
+        focusMuscles: ["股四頭肌", "臀大肌與臀中肌", "膕繩肌與小腿", "核心抗伸展"],
         prepRoutine: [
           {
-            name: "單按摩球足底三點喚醒 ＋ 滾筒股四頭/內收肌放鬆",
-            duration: "4 分鐘",
+            stepTag: "Step 1｜微解鎖",
+            name: "單按摩球足底三點喚醒 ＋ 滾筒股四頭微釋放",
+            duration: "2 分鐘",
             tools: "單按摩球 ＋ 按摩滾筒",
             detail:
-              "赤腳或穿薄襪站姿踩單按摩球，滾壓大腳趾球、小腳趾球與腳跟內外側各 45 秒；接著用滾筒滾壓大腿前側與內側各 45 秒，配合吐氣釋放久坐緊繃。",
+              "赤腳或薄襪站姿踩單球快速喚醒足底三點（大腳趾球、小腳趾球、腳跟）各腳 30 秒；滾筒輕滾大腿前側各 30 秒，恢復膝關節滑順度又不拉低神經興奮度。",
             videos: makeVideos(
               "深蹲 足踝 足底",
               "足底 距骨 深蹲晃動",
@@ -1289,26 +1409,27 @@
               "搜尋「金剛熊說康復 足踝功能訓練」",
               [
                 {
-                  id: "6DP1OIGy8_w",
-                  label: "Squat Univ：足底三點支撐",
-                  author: "Squat University",
-                  title: "AMAZING Squat Tip (Tripod Foot)"
-                },
-                {
                   id: "GN4ZvkKJ55M",
-                  label: "金剛熊：足踝功能高效訓練",
+                  label: "🐻 金剛熊：足踝功能高效訓練",
                   author: "David Miao | 金剛熊說康復",
                   title: "如何讓足踝功能訓練的效果更高效？"
+                },
+                {
+                  id: "6DP1OIGy8_w",
+                  label: "🏆 Squat Univ：足底三點支撐",
+                  author: "Squat University",
+                  title: "AMAZING Squat Tip (Tripod Foot)"
                 }
               ]
             )
           },
           {
-            name: "金剛熊深蹲前「骨盆歸位熱身」＋ 翹臀圈側向喚醒",
-            duration: "4 分鐘",
-            tools: "翹臀圈 ＋ 普通椅子/瑜珈墊",
+            stepTag: "Step 2｜骨盆歸位＋臀中啟動",
+            name: "金剛熊深蹲前「骨盆歸位熱身」＋ 翹臀圈徒手深蹲",
+            duration: "2.5 分鐘",
+            tools: "翹臀圈 ＋ 瑜珈墊",
             detail:
-              "先做 6 次 90-90 呼吸擺正骨盆（改善骨盆前傾/屁股眨眼），再套上翹臀圈於膝上做 15 次「貝殼式/徒手深蹲微停」，讓臀中肌在深蹲前就先上線。",
+              "先執行金剛熊骨盆歸位熱身（消除骨盆前傾與屁股眨眼），再套上翹臀圈於膝上做 12 次徒手深蹲（每次底部微停 1 秒、膝蓋對齊第 2、3 腳趾），叫醒臀中肌與 360° 腹壓。",
             videos: makeVideos(
               "深蹲 熱身 骨盆",
               "深蹲前必做 骨盆歸位",
@@ -1317,15 +1438,43 @@
               [
                 {
                   id: "nrZmaXvFKfM",
-                  label: "金剛熊：深蹲前骨盆歸位",
+                  label: "🐻 金剛熊：深蹲前骨盆歸位",
                   author: "David Miao | 金剛熊說康復",
                   title: "深蹲前必做！這個熱身讓你的骨盆瞬間歸位！"
                 },
                 {
                   id: "PAQcY5AAaN0",
-                  label: "金剛熊：臀部發力活化",
+                  label: "🐻 金剛熊：臀部發力活化",
                   author: "David Miao | 金剛熊說康復",
                   title: "一分鐘教你把臀部上方練得飽滿"
+                }
+              ]
+            )
+          },
+          {
+            stepTag: "Step 3｜主項遞增暖身",
+            name: "高腳杯深蹲 2 組遞增升溫（Ramp-up Sets）",
+            duration: "3 分鐘",
+            tools: "25kg 可調式啞鈴 × 1",
+            detail:
+              "直接拿今日第 1 主項升溫：50% 工作重量 × 8 下（抓準足底三點與吸滿腹壓）→ 休 45 秒 → 75% 重量 × 4 下（校準腰椎不眨眼極限深度）→ 休 60 秒滿血開練。",
+            videos: makeVideos(
+              "深蹲 盆底肌 骨盆",
+              "高腳杯深蹲 暖身",
+              "goblet squat form",
+              "暖身階段先確認膝蓋對齊腳尖與不悶氣",
+              [
+                {
+                  id: "exZXpneZqNI",
+                  label: "🐻 金剛熊：深蹲與盆底肌保護",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "《呼吸與訓練》寬距蹲與硬拉對盆底肌的破壞"
+                },
+                {
+                  id: "lRYBbchqxtI",
+                  label: "🏆 全球高觀看：高腳杯深蹲",
+                  author: "SquatCouple",
+                  title: "HOW TO DO A GOBLET SQUAT"
                 }
               ]
             )
@@ -1366,25 +1515,31 @@
               "搜尋「金剛熊說康復 深蹲 骨盆」與「寬距蹲 盆底肌」",
               [
                 {
+                  id: "exZXpneZqNI",
+                  label: "🐻 金剛熊：寬距蹲與盆底肌",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "《呼吸與訓練》寬距蹲與硬拉對盆底肌的破壞"
+                },
+                {
                   id: "lRYBbchqxtI",
-                  label: "動作示範：高腳杯深蹲",
+                  label: "🏆 全球高觀看：高腳杯深蹲",
                   author: "SquatCouple",
                   title: "HOW TO DO A GOBLET SQUAT"
                 },
                 {
-                  id: "exZXpneZqNI",
-                  label: "金剛熊：寬距蹲與盆底肌",
-                  author: "David Miao | 金剛熊說康復",
-                  title: "《呼吸與訓練》寬距蹲與硬拉對盆底肌的破壞"
+                  id: "MeIiIdhvXT4",
+                  label: "🏆 經典示範：高腳杯深蹲細節",
+                  author: "ScottHermanFitness",
+                  title: "How To: Goblet Squat"
                 }
               ]
             )
           },
           {
             id: "d3-bss",
-            name: "保加利亞分腿蹲（後腳搭椅子）",
+            name: "保加利亞分腿蹲",
             enName: "Bulgarian Split Squat",
-            equipment: "25kg 可調式啞鈴 × 2（或單隻對側負重）＋ 普通椅子/健身椅",
+            equipment: "25kg 可調式啞鈴 × 2（或單隻對側負重）＋ 健身椅／普通椅子",
             targetMuscles: ["前腳股四頭肌", "臀大肌深層拉伸", "骨盆單邊水平穩定"],
             sets: 3,
             reps: "8–12 / 側",
@@ -1392,36 +1547,42 @@
             restSeconds: 90,
             tempo: "2-1-X-0",
             whyHighROI:
-              "居家腿日真正的王牌！單邊動作解決雙邊負重天花板（單側只需拿兩隻 12–20kg 就能給腿臀極度恐怖的張力），同時矯正左右腳不對稱與久坐緊繃的對側髖屈肌。",
+              "居家腿日真正的王牌！單邊動作輕鬆突破雙邊負重天花板（兩手只需拿 12–20kg 就能給腿臀極高張力），同時矯正左右腳肌力不對稱與久坐緊繃的對側髖屈肌。",
             davidMiaoBreathing:
-              "先對準前腳足底三點，後腳背輕輕搭在椅子上（後腳只負責約 10–15% 平衡，絕不死蹬）。頂端吸氣建立核心腹壓，有煞車不拖戲下蹲 1.5–2.5 秒時感受前側臀部與大腿被拉開、同時後側髖屈肌打開；底部微停不彈跳，前腳全腳掌帶著爆發意圖推地起身過半後吐氣，全程保持骨盆兩側像水平儀一樣齊平不歪斜。",
+              "先對準前腳足底三點，後腳輕搭在健身椅或穩固椅子上（後腳只負責約 10–15% 平衡，絕不死蹬）。頂端吸氣建立核心腹壓，有煞車不拖戲下蹲 1.5–2.5 秒感受前側臀股深拉伸；底部微停不彈跳，前腳全腳掌帶著爆發意圖推地起身過半後吐氣，全程保持兩側骨盆齊平不歪斜。",
             setupAndExecution: [
-              "椅子靠牆放置更穩，先坐在椅緣把一腳往前伸直定位，腳跟著地處即為前腳站位。",
-              "前腳掌踩實，軀幹微微前傾約 10–15°（切勿像做後下腰一樣仰頭挺腰！前傾角度與前腳小腿平行）。",
-              "先從「較弱側腳」開始做，決定當天兩邊的次數上限。",
-              "有煞車不拖戲地控制 1.5–2.5 秒垂直往下往後坐（想像後腳膝蓋朝椅腳下方垂直落去），蹲至前腿大腿平行地面或略低，微停 0.5 秒不彈跳後前腳帶著爆發意圖發力推回。"
+              "優先使用軟墊健身椅（或靠牆放置的普通椅子），先坐於椅緣將一腳向前伸直定位，腳跟著地處即為前腳起跑位置。",
+              "雙腳左右保持與骨盆同寬的兩條平行軌道（絕不前後排成一條直線走鋼索！）。",
+              "軀幹微前傾約 10–15° 與前腳小腿近乎平行（偏股四頭可站略近微直立；偏臀大肌可站略遠微前傾），永遠從較弱側腳先做。",
+              "有煞車控制 1.5–2.5 秒順著斜後下方深蹲（想像後膝垂直落向椅腳），微停 0.5 秒不彈跳後由前腳全腳掌發力推回。"
             ],
             commonMistakes: [
-              "錯誤：雙腳站成「走鋼索」前後一直線導致狂搖晃 → 修正：兩腳左右保持與骨盆同寬（約兩個拳頭寬）的軌道距離。",
-              "錯誤：後腳過度施力或踮腳頂椅子 → 修正：放鬆後腳踝，90% 重量放在前腳掌。"
+              "錯誤：雙腳站成「走鋼索」一直線導致狂搖晃 → 修正：兩腳左右拉開與骨盆同寬。",
+              "錯誤：後腳過度施力蹬椅子或挺腰後仰 → 修正：放鬆後腳踝，90% 重量壓在前腳掌，肋骨對齊骨盆。"
             ],
             loadAdjustment:
-              "初期強烈建議先「徒手 1 組＋單手對側拿 8–12kg」確認骨盆不歪斜、不膝痛；雙邊都穩做 3×12（RIR 1–2）後才改雙手各拿啞鈴遞增。每次加重量幅度以雙手合計 +2kg 為宜。",
+              "初期可先徒手 1 組＋單手對側拿 8–12kg 確認骨盆穩定；雙邊穩做 3×12（RIR 1–2）後改雙手各拿啞鈴遞增（每次合計 +2kg）。週三＋週五雙練此王牌動作進步最快！",
             videos: makeVideos(
               "臀部不對稱 分腿蹲",
-              "單腿蹲 骨盆 膝蓋痛",
-              "Jeff Nippard bulgarian split squat",
-              "搜尋「金剛熊說康復 臀部不對稱」與「單腿 骨盆」",
+              "保加利亞分腿蹲 正確姿勢",
+              "bulgarian split squat proper form",
+              "已置頂您指定的保加利亞分腿蹲教學影片，並附金剛熊下肢失衡糾正解析",
               [
                 {
-                  id: "A9OxBT-6Mw0",
-                  label: "動作示範：王牌分腿蹲解析",
-                  author: "Jeff Nippard",
-                  title: "Top 3 Quad Exercises For Tree Trunk Legs"
+                  id: "-TAXvBnVh_4",
+                  label: "⭐ 指定教學：保加利亞分腿蹲正確姿勢",
+                  author: "身体升级",
+                  title: "別再把保加利亞分腿蹲搞砸了（正確姿勢！）"
+                },
+                {
+                  id: "e4DUtW9Cank",
+                  label: "🐻 金剛熊：腿部肌肉失衡糾正",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "腿部肌肉失衡的糾正訓練"
                 },
                 {
                   id: "RpV2HNsOBro",
-                  label: "金剛熊：改善臀部不對稱",
+                  label: "🐻 金剛熊：改善臀部不對稱",
                   author: "David Miao | 金剛熊說康復",
                   title: "臀部出現不對稱？4個訓練動作教你改善"
                 }
@@ -1462,16 +1623,16 @@
               "搜尋「金剛熊說康復 硬拉」與「Jeff Nippard RDL」",
               [
                 {
-                  id: "_oyxCn2iSjU",
-                  label: "動作示範：RDL 完美教學",
-                  author: "Jeff Nippard",
-                  title: "HOW TO DO ROMANIAN DEADLIFTS (RDLs)"
-                },
-                {
                   id: "tzEtyLbWOTg",
-                  label: "金剛熊：告別硬拉腰酸",
+                  label: "🐻 金剛熊：告別硬拉腰酸",
                   author: "David Miao | 金剛熊說康復",
                   title: "直腿硬拉別把腰挺太直！告別彈響髖與站立腰酸！"
+                },
+                {
+                  id: "_oyxCn2iSjU",
+                  label: "🏆 全球高觀看：RDL 完美教學",
+                  author: "Jeff Nippard",
+                  title: "HOW TO DO ROMANIAN DEADLIFTS (RDLs)"
                 }
               ]
             )
@@ -1510,16 +1671,22 @@
               "搜尋「金剛熊說康復 臀部上束 練臀」",
               [
                 {
-                  id: "Bh3DVRq_arE",
-                  label: "動作示範：臀推關鍵細節",
-                  author: "Bret Contreras Glute Guy",
-                  title: "Watch this before doing Hip Thrust!"
+                  id: "_KmNZpEXH4M",
+                  label: "🐻 金剛熊：調呼吸突破臀推極限",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "只要調整呼吸就能突破臀推的極限！你敢相信嗎？"
                 },
                 {
-                  id: "PAQcY5AAaN0",
-                  label: "金剛熊：臀部飽滿發力",
+                  id: "-7Wf6kATm5I",
+                  label: "🐻 金剛熊：臀推秘笈大公開",
                   author: "David Miao | 金剛熊說康復",
-                  title: "一分鐘教你把臀部上方練得飽滿"
+                  title: "臀推秘笈大公开，練臀的人千萬別錯過！"
+                },
+                {
+                  id: "xDmFkJxPzeM",
+                  label: "🏆 全球高觀看：完美臀推教學",
+                  author: "Jeff Nippard",
+                  title: "How To Build Great Glutes with Perfect Hip Thrust Technique (Fix Mistakes!)"
                 }
               ]
             )
@@ -1557,16 +1724,22 @@
               "搜尋「金剛熊說康復 足背屈 比目魚肌」",
               [
                 {
-                  id: "E1mG5L9rpFc",
-                  label: "動作示範：單腳負重提踵",
-                  author: "Evolutio Sports Physio",
-                  title: "Dumbbell Single Leg Calf Raise"
+                  id: "B6ZE47o-vyA",
+                  label: "🐻 金剛熊：男生小腿太細如何練粗",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "男生小腿太細，如何練粗？這個問題之前也困惑了阿諾德·施瓦辛格很長一段時間"
                 },
                 {
                   id: "-Nnwk8lcXZE",
-                  label: "金剛熊：小腿與足背屈",
+                  label: "🐻 金剛熊：小腿與足背屈暴漲 30°",
                   author: "David Miao | 金剛熊說康復",
                   title: "深蹲下不去腳踝總卡死？練腿前先搞小腿，足背屈暴漲30度！"
+                },
+                {
+                  id: "-qsRtp_PbVM",
+                  label: "🏆 全球高觀看：科學練大小腿",
+                  author: "Jeff Nippard",
+                  title: "How To FORCE YOUR CALVES To Grow With Smarter Training Methods"
                 }
               ]
             )
@@ -1605,87 +1778,135 @@
               "搜尋「金剛熊說康復 肋骨外翻 核心」",
               [
                 {
+                  id: "cbHpVn_rAow",
+                  label: "🐻 金剛熊：改善肋骨外翻",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "真正改善肋骨外翻的方法"
+                },
+                {
                   id: "vgufDyLHcIE",
-                  label: "動作示範：死蟲式核心控制",
+                  label: "🏆 旗艦示範：死蟲式核心控制",
                   author: "Squat University",
                   title: "STOP Doing DEAD BUG Ab Workout Like This!"
                 },
                 {
-                  id: "cbHpVn_rAow",
-                  label: "金剛熊：改善肋骨外翻",
-                  author: "David Miao | 金剛熊說康復",
-                  title: "真正改善肋骨外翻的方法"
+                  id: "VgMMHrwWU3Y",
+                  label: "🏆 中文高觀看：復健科核心教學",
+                  author: "酸痛保健室",
+                  title: "核心訓練必知！橋式、死蟲式、狗鳥式、棒式詳細解說"
                 }
               ]
             )
           }
         ],
         cooldown: {
-          title: "腿日 A 降壓收操（5 分鐘）",
-          detail:
-            "半跪姿髖屈肌伸展各側 45 秒（配合骨盆微後傾與慢吐氣）＋ 瑜珈墊靠椅 90-90 深呼吸 8 次，幫下肢與下背快速排酸。"
+          title: "腿日 A 降壓排酸收操（5 分鐘）",
+          duration: "5 分鐘",
+          detail: "深蹲與分腿蹲後立刻伸展髖屈肌與小腿，再把小腿放上椅子做 90-90 呼吸，同步加速下肢靜脈回流與降低皮質醇。",
+          items: [
+            { name: "半跪姿髖屈肌伸展（配骨盆微後傾）", duration: "各側 40 秒", seconds: 40, cue: "跪地側先夾臀微捲尾骨，感受大腿根前側深層拉開，配合慢吐氣不挺腰。" },
+            { name: "扶牆弓箭步小腿伸展（腓腸＋比目魚）", duration: "各側 30 秒", seconds: 30, cue: "後腳跟踩死地面，直膝伸展 15 秒＋微屈膝 15 秒，徹底放鬆提踵後的阿基里斯腱。" },
+            { name: "靠椅 90-90 抬腿降壓呼吸", duration: "6 次循環（約 90 秒）", seconds: 90, cue: "小腿平放椅面高於心臟助下肢排酸，鼻吸 4 秒、嘴慢吐 6–8 秒。" }
+          ],
+          linkSexualHealth: false
         }
       },
 
       {
         id: "day-4",
         code: "UPPER",
-        title: "Day 4｜上肢綜合日（胸背平衡＋肩臂雕塑）",
-        subtitle: "推拉拮抗平衡 × 槓鈴划船胸椎穩定 × 高效率手臂超級組（週四接髖骨盆活化）",
-        recommendedDay: "週四 19:15–20:35",
-        estimatedMinutes: 80,
-        focusMuscles: ["胸大肌中下束", "整體背部厚度", "後三角肌", "二頭＋三頭超級組"],
+        title: "Day 4｜上肢綜合日（零接桿純啞鈴順流＋75° 手臂超級組）",
+        subtitle: "全免接桿省時 5 分鐘 × 椅背順向 0°→30°→75° × 練後直連 10m 髖骨盆活化",
+        recommendedDay: "週四 19:15–20:23",
+        estimatedMinutes: 68,
+        focusMuscles: ["胸大肌中下束與上束", "整體背部厚度", "後三角肌", "肱肌/肱橈肌＋三頭長頭超級組"],
         prepRoutine: [
           {
-            name: "滾筒胸椎滾壓 ＋ 單球肩後肌群釋放",
-            duration: "4 分鐘",
-            tools: "按摩滾筒 ＋ 單按摩球",
+            stepTag: "Step 1｜微解鎖",
+            name: "花生球胸椎鬆動 ＋ 單球胸小肌／肩後釋放",
+            duration: "2 分鐘",
+            tools: "雙按摩球 ＋ 單按摩球",
             detail:
-              "滾筒鬆動胸椎 2 分鐘後，將單按摩球靠牆輕壓肩胛骨外側（大圓肌/小圓肌）各 45 秒，解除週一推日與週二拉日累積的肩袖緊繃。",
+              "花生球鬆動胸椎中段 40 秒，再用單球靠牆輕壓肩胛骨外側（小圓肌）或胸小肌各 30 秒，清掉週一推日與週二拉日殘留的肩袖張力。",
             videos: makeVideos(
               "肩後 胸椎 放鬆",
-              "小圓肌 肩胛 放鬆",
-              "posterior shoulder lacrosse ball release",
-              "搜尋「金剛熊說康復 胸椎旋轉」",
+              "胸椎靈活性 肩胛 放鬆",
+              "thoracic mobility shoulder release",
+              "搜尋「金剛熊說康復 胸椎靈活性」",
               [
                 {
-                  id: "gb3MyYBaeVk",
-                  label: "花生球胸椎鬆動示範",
-                  author: "Carolina Movement Doc",
-                  title: "Thoracic Spine Peanut Mobilization"
+                  id: "SQg0-cjg3Ag",
+                  label: "🐻 金剛熊：胸椎鬆動改善駝背",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "胸椎訓練教學-改善駝背問題"
                 },
                 {
                   id: "ubdPUivHVpI",
-                  label: "金剛熊：胸椎靈活性測試",
+                  label: "🐻 金剛熊：胸椎靈活性測試",
                   author: "David Miao | 金剛熊說康復",
                   title: "干貨測試：一招看懂你的胸椎到底能不能轉得動！"
+                },
+                {
+                  id: "5wv670fHuG4",
+                  label: "🏆 胸椎活動度旗艦示範",
+                  author: "Squat University",
+                  title: "The Ultimate Thoracic Mobility Routine (Get Rid of Stiffness Fast!)"
                 }
               ]
             )
           },
           {
-            name: "靠椅 90-90 呼吸 ＋ 彈力帶胸前拉開",
-            duration: "3 分鐘",
-            tools: "普通椅子 ＋ 彈力帶",
+            stepTag: "Step 2｜呼吸與肩外旋啟動",
+            name: "站姿 360° 肋骨定位 ＋ 彈力帶胸前拉開",
+            duration: "2 分鐘",
+            tools: "45kg 彈力帶（免門框手持）",
             detail:
-              "90-90 呼吸 5 個循環後，做 15 次輕阻力彈力帶拉開（Band Pull-Apart），把胸廓和上背暖開。",
+              "3 次站姿 360° 呼吸收好下肋骨，接 15 下輕阻力彈力帶胸前拉開（Band Pull-Apart），同步喚醒胸廓擴張與肩袖外旋穩定。",
             videos: makeVideos(
-              "呼吸 胸廓 肩胛",
-              "呼吸訓練 肩胛帶穩定",
-              "band pull apart posture warmup",
+              "呼吸 胸廓 肩外旋",
+              "肩外旋 呼吸訓練",
+              "rotator cuff band pull apart warmup",
               "搜尋「金剛熊說康復 肩外旋」",
               [
                 {
-                  id: "AnvRX080sR4",
-                  label: "90-90 呼吸示範",
-                  author: "Athletic Edge Physical Therapy",
-                  title: "90/90 Wall Breathing"
-                },
-                {
                   id: "-lvhe5z0vCo",
-                  label: "金剛熊：肩外旋啟動",
+                  label: "🐻 金剛熊：肩外旋細節啟動",
                   author: "David Miao | 金剛熊說康復",
                   title: "拒絕下背空蕩蕩！掌握肩外旋細節，瞬間解鎖背部聖誕樹"
+                },
+                {
+                  id: "-NA8lUy5_Qc",
+                  label: "🏆 肩袖強化旗艦教學",
+                  author: "Jeremy Ethier",
+                  title: "The Best Rotator Cuff Strengthening Routine (BULLETPROOF YOUR SHOULDERS)"
+                }
+              ]
+            )
+          },
+          {
+            stepTag: "Step 3｜主項遞增暖身",
+            name: "0° 平板啞鈴臥推 2 組遞增升溫（免接桿直接開推）",
+            duration: "2.5 分鐘",
+            tools: "25kg 可調式啞鈴 × 2 ＋ 平板健身椅（0°）",
+            detail:
+              "健身椅放平 0°，直接做 50% 工作重量 × 8 下（校對不死夾肩胛、45° 箭頭肘角）→ 休 45 秒 → 75% 重量 × 4 下 → 休 60 秒滿血開正式組。",
+            videos: makeVideos(
+              "臥推 肩痛 呼吸",
+              "臥推 死夾肩胛骨",
+              "perfect dumbbell bench press form",
+              "暖身組先確認手腕中立與足底踩實",
+              [
+                {
+                  id: "tVVdBdFUEjU",
+                  label: "🐻 金剛熊：拒絕死夾肩胛骨",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "臥推越重肩膀越痛？死夾肩胛骨反而毀了你的肩關節！"
+                },
+                {
+                  id: "hWbUlkb5Ms4",
+                  label: "🏆 全球最高觀看：完美臥推 5 步驟",
+                  author: "Jeff Nippard",
+                  title: "How To Bench Press With Perfect Technique (5 Steps)"
                 }
               ]
             )
@@ -1694,9 +1915,9 @@
         exercises: [
           {
             id: "d4-flat-press",
-            name: "平板啞鈴／槓鈴臥推",
-            enName: "Flat Dumbbell / Barbell Bench Press",
-            equipment: "25kg 可調式啞鈴 × 2（或接成槓鈴）＋ 健身椅（平放）",
+            name: "0° 平板啞鈴臥推（椅背 0°｜週四滿血主項）",
+            enName: "Flat Dumbbell Bench Press",
+            equipment: "25kg 可調式啞鈴 × 2 ＋ 健身椅（0° 平放）",
             targetMuscles: ["胸大肌中束與下緣", "前三角肌", "肱三頭肌"],
             sets: 4,
             reps: "8–10",
@@ -1704,100 +1925,112 @@
             restSeconds: 135,
             tempo: "2-1-X-0",
             whyHighROI:
-              "與 Day 1 的 30° 上斜臥推形成完整胸肌角度覆蓋，平板模式允許推起更高的絕對機械張力（可用雙 25kg 啞鈴或接桿成槓鈴）。",
+              "與週一的 30° 上斜臥推＋水平握把伏地挺身完美分工！週四第一動滿血推 0° 平板啞鈴臥推，免拆裝槓鈴即可發揮雙手最高 50kg 的絕對機械張力，且底部拉伸深度優於槓鈴。",
             davidMiaoBreathing:
               "重申 David Miao 臥推鐵則：腳底三點穩踩地面，吸氣時胸廓向兩側與背部擴張（不要刻意死命夾緊肩胛骨鎖死胸廓！），保持腹壓有煞車不拖戲下放 1.5–2.5 秒、底部不彈跳；帶著爆發意圖推起過最重的中段後均勻吐氣，肋骨保持收納穩定，手腕全程中立不向後折。",
             setupAndExecution: [
-              "平躺於健身椅，雙腳微後收但全腳掌踩實地面（勿墊腳尖），產生穩定的足底傳導。",
+              "平躺於 0° 平板健身椅，雙腳微後收且全腳掌踩實地面（勿墊腳尖），建立穩定下肢傳導。",
               "啞鈴採微內轉 45° 箭頭手肘軌跡，有煞車不拖戲地控制 1.5–2.5 秒下放至胸骨中下段兩側高度，感受到胸肌深層拉開停 0.5 秒（底部不彈跳）。",
               "帶著爆發意圖推起並想像「把雙手肱二頭肌往胸口中線夾靠」，頂峰不敲擊啞鈴，維持持續張力。"
             ],
             commonMistakes: [
               "錯誤：大重量時屁股抬離椅面代償 → 修正：臀部全程輕貼椅面，腳掌往前下方蹬地而非往上蹬。",
-              "錯誤：手腕向後過度背屈 → 修正：讓啞鈴/槓鈴重心直落於前臂骨正上方。"
+              "錯誤：手腕向後過度背屈 → 修正：讓啞鈴重心直落於前臂骨正上方。"
             ],
             loadAdjustment:
-              "可用單手 16–22kg 起跳；若雙手各 25kg 仍突破 10 下且動作完美，請使用接桿組成 50kg 槓鈴臥推，或加上 45kg 彈力帶繞過椅背做複合阻力臥推；若 25kg/50kg 已太輕封頂，也可啟用 3–4 秒慢離心工具。",
+              "建議單手 16–22kg 起跳；若雙手各 25kg 都能標準做滿 4×10（RIR 1–2），可把 45kg 彈力帶繞過椅背做複合阻力啞鈴臥推，或啟用 3–4 秒慢離心／底部停頓 1.5 秒破限工具（無需為此特別接桿）。",
             videos: makeVideos(
               "臥推 肩痛 呼吸",
               "臥推越重肩膀越痛 死夾肩胛骨",
-              "Jeff Nippard flat dumbbell bench press",
+              "dumbbell bench press mistakes form",
               "搜尋「金剛熊說康復 臥推越重肩膀越痛」",
               [
                 {
-                  id: "hWbUlkb5Ms4",
-                  label: "動作示範：完美臥推 5 步驟",
-                  author: "Jeff Nippard",
-                  title: "How To Bench Press With Perfect Technique (5 Steps)"
-                },
-                {
                   id: "tVVdBdFUEjU",
-                  label: "金剛熊：拒絕死夾肩胛",
+                  label: "🐻 金剛熊：拒絕死夾肩胛",
                   author: "David Miao | 金剛熊說康復",
                   title: "臥推越重肩膀越痛？死夾肩胛骨反而毀了你的肩關節！"
                 },
                 {
-                  id: "iDFq1q_NlSw",
-                  label: "金剛熊：槓鈴臥推細節",
-                  author: "David Miao | 金剛熊說康復",
-                  title: "如果你正在練槓鈴臥推，這期內容將對你有很大幫助"
+                  id: "hWbUlkb5Ms4",
+                  label: "🏆 全球最高觀看：完美臥推 5 步驟",
+                  author: "Jeff Nippard",
+                  title: "How To Bench Press With Perfect Technique (5 Steps)"
+                },
+                {
+                  id: "QsYre__-aro",
+                  label: "🏆 旗艦修正：啞鈴臥推 5 大錯誤",
+                  author: "Jeremy Ethier",
+                  title: "STOP Doing Dumbbell Press Like This (5 Mistakes Slowing Your Chest Gains)"
                 }
               ]
             )
           },
           {
-            id: "d4-bb-row",
-            name: "俯身槓鈴划船（啞鈴組接桿成槓鈴）",
-            enName: "Barbell Bent-Over Row",
-            equipment: "25kg 啞鈴組接桿成槓鈴（可達 ~50kg）",
-            targetMuscles: ["整體背部厚度（背闊、中斜方、菱形肌）", "下背等長穩定"],
+            id: "d4-db-bent-row",
+            name: "俯身雙手啞鈴划船（免接桿｜下背微痠秒切 45° 胸靠划船）",
+            enName: "Bent-Over Two-Arm Dumbbell Row",
+            equipment: "25kg 可調式啞鈴 × 2（完全免接桿，上限同為 50kg）",
+            targetMuscles: ["整體背部厚度（中斜方、菱形肌、背闊肌）", "後側鏈抗屈曲核心穩定"],
             sets: 4,
             reps: "8–12",
             rir: "1–2",
-            restSeconds: 135,
+            restSeconds: 120,
             tempo: "2-1-X-0",
             whyHighROI:
-              "把您器材的「可變槓鈴組」發揮到極致！相較於胸靠划船，俯身槓鈴划船能同步訓練整個後側鏈的抗屈曲剛性與背肌爆發協調。",
+              "省下 4–5 分鐘拆裝槓鈴的最高效升級！雙手 25kg×2 同樣具備 50kg 總負重上限，啞鈴還允許手腕採更友善的 45° 半對握並讓肩胛活動更自然，同時練到背部厚度與後側鏈核心剛性。",
             davidMiaoBreathing:
-              "David Miao 曾指出「槓鈴划船離不開呼吸應用，腰痠往往來自腹壓失守」。於站姿屈髖約 45° 定好位置後，先深吸氣建立 360° 腹腔壓力罩住腰椎；發力將槓鈴拉向肚臍下腹處時配合短促有力吐氣（不漏掉腹部核心剛性），下放控制時吸氣回滿腔壓。",
+              "David Miao 指出「俯身划船腰痠多半來自腹壓失守」。站姿雙腳踩穩足底三點，採 RDL 屈髖前傾約 35–45° 定好脊柱中立後，先吸滿 360° 腹腔氣囊罩住腰椎；發力往骨盆褲袋／下腹拉起時短促穩定吐氣（不漏掉腹壓），下放有煞車控制時吸氣回滿腔壓。",
             setupAndExecution: [
-              "雙腳與肩同寬踩實，採 RDL 模式屈髖使軀幹前傾約 35–45°，保持脊椎全程自然平直（不可駝背）。",
-              "雙手正握略寬於肩（勾握減少二頭介入），讓槓鈴自然垂直懸於膝蓋附近。",
-              "底部不彈跳，帶著爆發意圖保持手肘向斜後方牽引，把槓鈴拉向「下腹與肚臍之間」，胸椎自然微展不聳肩。",
-              "有煞車不拖戲地控制 1.5–2.5 秒下放至手臂幾乎伸直（保持核心與背肌張力不斷裂），勿甩腰借力。"
+              "雙腳與肩同寬站穩，膝蓋微彎約 15–20°，臀部後推使軀幹前傾約 35–45°，脊椎保持自然平直不駝背、不仰頭。",
+              "雙手自然垂放持啞鈴（採對握或 45° 半對握，手指勾握減少二頭搶戲）。",
+              "底部不彈跳，帶著爆發意圖先沉肩再把兩側手肘往「下腹／腰際褲袋方向」劃弧拉起，頂峰微停 0.5–1 秒擠壓中背與背闊。",
+              "有煞車不拖戲地控制 1.5–2.5 秒下放回手臂微伸直位置，全程軀幹角度像雕像一樣固定不甩腰。"
             ],
             commonMistakes: [
-              "錯誤：越做上半身抬越直（變成斜方肌聳肩划船） → 修正：鎖定 45° 俯身角度，抬直了就代表重量太重或腹壓沒了。",
-              "錯誤：拉向胸口上方導致肩前擠壓 → 修正：拉向肚臍位置。"
+              "錯誤：做到後半段上半身越抬越直、用斜方肌聳肩硬拉 → 修正：鎖死 45° 俯身角，抬直即代表該停組或降重。",
+              "錯誤：拉向胸口上方導致肩前擠壓 → 修正：改拉向肚臍／褲袋方向。"
             ],
             loadAdjustment:
-              "【連練第 4 天防呆提示】：因週三剛練完腿日 A，若週四感覺下背仍有微疲勞，請直接改用 45° 胸靠上斜凳啞鈴划船（卸除腰部負荷），或先從 25–30kg 槓鈴守住 RIR 2 執行；4×12 皆穩且腹壓紮實，每次加 2.5–5kg。",
+              "【連練第 4 天防呆開關】：因週三剛練完腿日 A，若今天感覺下背微痠，免猶豫直接把椅背拉到 45° 改做「45° 胸靠啞鈴划船」卸除腰部負擔！俯身版建議單手 14–18kg 起跳，4×12 皆穩且核心不漏氣時單手加 2kg。",
             videos: makeVideos(
-              "槓鈴劃船 呼吸",
-              "槓鈴劃船 背的訓練 呼吸應用",
-              "Jeff Nippard barbell row",
-              "搜尋「金剛熊說康復 槓鈴劃船」",
+              "划船 呼吸 背部",
+              "俯身啞鈴划船 練背",
+              "bent over dumbbell row form",
+              "搜尋「金剛熊說康復 划船 呼吸」與「Bent-Over Dumbbell Row」",
               [
                 {
-                  id: "qdtTTtro_To",
-                  label: "金剛熊：槓鈴划船發力",
+                  id: "kaf1y8XMt24",
+                  label: "🐻 金剛熊：正確划船與呼吸應用",
                   author: "David Miao | 金剛熊說康復",
-                  title: "這樣練槓鈴劃船，背部肌肉怎麼可能練不大？"
+                  title: "《器械康復與呼吸應用》丨正確的杠鈴划船"
                 },
                 {
-                  id: "v1gatxQJ_Eo",
-                  label: "動作示範：最佳划船角度",
-                  author: "Jeff Nippard Clips",
-                  title: "What’s the best Row variation?"
+                  id: "9VNvPkF-898",
+                  label: "🐻 金剛熊：划船姿勢不對等於白練",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "划船姿勢不對，練背等於白練！"
+                },
+                {
+                  id: "6gvmcqr226U",
+                  label: "🏆 專項示範：俯身雙手啞鈴划船",
+                  author: "PureGym",
+                  title: "How To Do A Dumbbell Bent Over Row"
+                },
+                {
+                  id: "kBWAon7ItDw",
+                  label: "🏆 旗艦修正：俯身划船避錯指南",
+                  author: "Jeremy Ethier",
+                  title: "How To PROPERLY Barbell Row For A Bigger Back (Stop Making These Mistakes!)"
                 }
               ]
             )
           },
           {
             id: "d4-incline-flye",
-            name: "30° 上斜啞鈴飛鳥（極致胸肌拉伸）",
-            enName: "30° Incline Dumbbell Flye",
-            equipment: "6kg 或輕配重 25kg 啞鈴 × 2 ＋ 健身椅（30°）",
+            name: "15°–30° 微上斜啞鈴飛鳥（椅背 30°｜極致胸肌拉伸）",
+            enName: "15°–30° Incline Dumbbell Flye",
+            equipment: "6kg 或輕配重 25kg 啞鈴 × 2 ＋ 健身椅（調至 30°）",
             targetMuscles: ["胸大肌內側與鎖骨上束（純水平內收）"],
             sets: 3,
             reps: "12–15",
@@ -1805,46 +2038,58 @@
             restSeconds: 80,
             tempo: "2-1-X-0",
             whyHighROI:
-              "週四上肢日的精準補刀！排除三頭肌疲勞影響，純粹利用胸肌最長拉伸位置榨乾肌肥大訊號。",
+              "比 0° 平板飛鳥角度更互補、更保護前肩囊！排除三頭肌疲勞影響，純粹利用胸肌最長拉伸位榨乾週四胸部的肌肥大訊號；做完後椅背維持 30° 直接接下一個後束飛鳥，零切換時間。",
             davidMiaoBreathing:
-              "打開手臂時有煞車不拖戲（1.5–2.5 秒）邊吸氣下放，讓肋骨柔和向兩側打開、胸骨微抬（不可聳肩）；底部微停不彈跳，合攏時吐氣果斷收攏，感受肋骨下沉收納並「用大臂夾緊胸口」而非只是雙手碰在一起。",
+              "打開手臂時有煞車不拖戲（1.5–2.5 秒）邊吸氣下放，讓肋骨柔和向兩側打開、胸骨微抬（不可聳肩）；底部微停不彈跳，合攏時吐氣果斷收攏，感受肋骨下沉收納並「用大臂內側夾緊胸口」而非只是雙手碰在一起。",
             setupAndExecution: [
-              "椅背調至 30°，手肘保持微彎約 20–25°（全程固定這個微彎弧度，不可變彎舉或變成臥推）。",
+              "椅背調至 15°–30°，手肘保持微彎約 20–25°（全程固定這個微彎弧度，不可變成臥推）。",
               "雙手像抱一棵大樹一樣有煞車不拖戲（1.5–2.5 秒）向兩側斜下方展開，下放至大臂略低於軀幹高度（感到胸肌充分拉開且肩膀舒適即停，切忌過度沉肘拉傷肩囊）。",
-              "底部微停 0.5 秒不彈跳後，帶著爆發意圖用「手肘內側互相靠近」的意念果斷合攏至胸口上方約 3/4 高度即停（保留張力，啞鈴不需互撞）。"
+              "底部微停 0.5 秒不彈跳後，帶著爆發意圖用「手肘內側互相靠近」的意念果斷合攏至胸口上方約 3/4 高度即停（保留張力，啞鈴不互撞）。"
             ],
             commonMistakes: [
               "錯誤：手肘放太低超過肩膀極限 → 修正：感覺前三角或肩囊拉扯就立刻少放 5 公分。",
-              "錯誤：合攏到底部完全沒阻力 → 修正：舉到雙手距離約 15–20 公分即可停下進入下一次。"
+              "錯誤：合攏到最頂端完全沒阻力 → 修正：舉到雙手距離約 15–20 公分即可停下進入下一次。"
             ],
             loadAdjustment:
-              "飛鳥不需要大重量！強烈建議從 6–8kg 起手，1.5–2.5 秒有煞車下放、底部微停不彈跳並果斷合攏即可（僅在肩軌跡不穩或重量封頂時才用 3–4 秒慢離心工具）；全部 3×15 都能完美控制底部停頓再加 1–2kg。",
+              "飛鳥重軌跡不重數字！建議從 6–8kg 起手，1.5–2.5 秒有煞車下放、底部微停不彈跳並果斷合攏即可；全部 3×15 完美控制底部停頓再加 1–2kg。",
             videos: makeVideos(
-              "胸大肌 解剖 飛鳥",
-              "胸大肌 功能性 臥推",
-              "Jeff Nippard dumbbell flye form",
-              "搜尋「金剛熊說康復 上胸」",
+              "夾胸 胸大肌 握法",
+              "夾胸 坐姿 胸肌",
+              "dumbbell chest fly proper form",
+              "搜尋「金剛熊說康復 夾胸」與「胸大肌精準指南」",
               [
                 {
-                  id: "rk8YayRoTRQ",
-                  label: "動作示範：上斜飛鳥修正",
-                  author: "Andrew Kwong (DeltaBolic)",
-                  title: "FIX THESE Dumbbell Chest Fly Mistakes!"
+                  id: "6STyWTEGXYc",
+                  label: "🐻 金剛熊：夾胸握法＋坐姿關鍵",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "夾胸動作做對了嗎？握法+坐姿決定效果！"
                 },
                 {
-                  id: "kmMa07SWcto",
-                  label: "金剛熊：精準刺激上胸",
+                  id: "H2QDTZsi1Z8",
+                  label: "🐻 金剛熊：胸大肌精準訓練指南",
                   author: "David Miao | 金剛熊說康復",
-                  title: "想精準練大上胸？這樣做啞鈴臥推才有效！"
+                  title: "胸大肌精準訓練指南"
+                },
+                {
+                  id: "eozdVDA78K0",
+                  label: "🏆 全球高觀看：啞鈴飛鳥示範",
+                  author: "ScottHermanFitness",
+                  title: "How To: Dumbbell Flys On A Flat Bench"
+                },
+                {
+                  id: "rk8YayRoTRQ",
+                  label: "🏆 常見修正：啞鈴飛鳥避錯",
+                  author: "Andrew Kwong (DeltaBolic)",
+                  title: "FIX THESE Dumbbell Chest Fly Mistakes!"
                 }
               ]
             )
           },
           {
             id: "d4-rear-delt",
-            name: "胸靠上斜凳啞鈴後束飛鳥",
+            name: "30° 胸靠上斜凳啞鈴後束飛鳥（免調椅背直接翻身趴）",
             enName: "Chest-Supported Rear Delt Flye",
-            equipment: "6kg 可調式啞鈴 × 2 ＋ 健身椅（30°–45°）",
+            equipment: "6kg 可調式啞鈴 × 2 ＋ 健身椅（維持 30°）",
             targetMuscles: ["後三角肌", "肩胛外展穩定"],
             sets: 3,
             reps: "14–18",
@@ -1852,13 +2097,13 @@
             restSeconds: 65,
             tempo: "2-0-X-1",
             whyHighROI:
-              "利用 6kg 輕啞鈴精準雕琢經常被忽略的後三角肌，打造 3D 立體圓潤肩部，並徹底避免站姿俯身甩腰代償。",
+              "承接上一動 30° 椅背零調整時間，轉身俯趴拿 6kg 啞鈴立刻開練！精準雕琢後三角肌打造 3D 圓潤肩線，同時徹底避免站姿俯身甩腰代償。",
             davidMiaoBreathing:
-              "胸口輕貼 30° 斜凳，吐氣收好肋骨；舉起啞鈴時順暢吐氣並想像「把拳頭往左右兩側牆壁遠遠甩出去（往外擴張而非往中間死夾肩胛骨）」，這樣斜方肌才不會搶走後束的工作！",
+              "胸口輕貼 30° 斜凳，吐氣收好肋骨；舉起啞鈴時順暢吐氣並想像「把拳頭往左右兩側牆壁遠遠掃出去（往外擴張而非往中間死夾肩胛骨）」，這樣中斜方才不會搶走後束的工作！",
             setupAndExecution: [
-              "趴於 30°–45° 斜凳上，雙手各持輕配重啞鈴（3–6kg），掌心朝向後方或採對握微內旋。",
-              "保持手肘微彎，底部不晃動彈跳，手臂帶著果斷意圖朝身體斜側方約 45°–60°（而非死往正後方）向外掃開。",
-              "舉到與地面平行即可停頓 0.5–1 秒感受肩膀正後方發酸發脹，有煞車控制 1.5–2.5 秒回底部（不彈跳、留張力不碰在一起）。"
+              "趴於 30° 斜凳上，雙手各持輕配重啞鈴（3–6kg），掌心朝向後方或採對握微內旋。",
+              "保持手肘微彎，底部不晃動彈跳，手臂帶著果斷意圖朝身體斜側方約 45°–60° 向外掃開。",
+              "舉到與地面平行即可停頓 0.5–1 秒感受肩膀正後方發酸發脹，有煞車控制 1.5–2.5 秒回底部（留張力不碰在一起）。"
             ],
             commonMistakes: [
               "錯誤：死命把兩片肩胛骨夾緊 → 修正：肩胛微動即可，重點是把手臂「往遠處畫大圓」。",
@@ -1869,128 +2114,148 @@
             videos: makeVideos(
               "後三角 三角肌",
               "後束 飛鳥 肩胛",
-              "Jeff Nippard rear delt fly dumbbell",
+              "dumbbell rear delt fly form",
               "搜尋「金剛熊說康復 三角肌後束」",
               [
                 {
-                  id: "sIQNCJ6Xwsk",
-                  label: "動作示範：胸靠後束飛鳥",
-                  author: "Andrew Kwong (DeltaBolic)",
-                  title: "The PERFECT Chest-Supported Rear Delt Fly"
-                },
-                {
                   id: "Ku2Ew37vRvM",
-                  label: "金剛熊：後束往後拉解析",
+                  label: "🐻 金剛熊：後束往後拉正解",
                   author: "David Miao | 金剛熊說康復",
                   title: "練半天肩膀沒感覺？別再從身前划船了，往後拉才是正解！"
+                },
+                {
+                  id: "d1QEddtoOq0",
+                  label: "🏆 高觀看專項：啞鈴後束飛鳥",
+                  author: "Colossus Fitness",
+                  title: "How To Dumbbell Reverse Fly PROPERLY | MAXIMIZE REAR DELTS"
+                },
+                {
+                  id: "sIQNCJ6Xwsk",
+                  label: "🏆 動作示範：胸靠後束飛鳥",
+                  author: "Andrew Kwong (DeltaBolic)",
+                  title: "The PERFECT Chest-Supported Rear Delt Fly"
                 }
               ]
             )
           },
           {
             id: "d4-arm-superset",
-            name: "拮抗超級組：啞鈴鎚式彎舉 ＋ 仰臥啞鈴碎顱者",
-            enName: "Superset: Hammer Curl + DB Skull Crusher",
-            equipment: "25kg 或 6kg 可調式啞鈴 × 2 ＋ 健身椅（平放）",
-            targetMuscles: ["肱橈肌與肱肌（增厚手臂側面）", "肱三頭肌外側與內側頭"],
+            name: "拮抗超級組：75° 靠背啞鈴鎚式彎舉 ＋ 過頭上斜啞鈴三頭屈伸",
+            enName: "Superset: 75° Seated Hammer Curl + Overhead DB Triceps Extension",
+            equipment: "25kg 或 6kg 可調式啞鈴 × 2 ＋ 健身椅（調至 75° 兩動作共用）",
+            targetMuscles: ["肱肌與肱橈肌（手臂側面粗度與前臂）", "肱三頭肌長頭（極致 SMH 拉伸）"],
             sets: 3,
             reps: "10–14（兩動作連做）",
             rir: "1",
             restSeconds: 90,
             tempo: "2-1-X-0",
             whyHighROI:
-              "二頭與三頭互為拮抗肌！採超級組輪流刺激不只能把上肢日壓縮進 80 分鐘內，還能促進手臂交互抑制與充血泵感，效率翻倍。",
+              "高 CP 值不拘泥重複的極致體現！實證研究證實過頭三頭屈伸增肌效率高出平舉／碎顱者約 40% 且更護肘；兩動作共用 75° 椅背——靠背坐姿直接杜絕鎚式彎舉甩腰借力，做完免離椅直接舉過頭接三頭屈伸，把週四總時長壓進 68 分鐘！",
             davidMiaoBreathing:
-              "【鎚式彎舉】站或坐姿建立足底與腹壓，1.5–2.5 秒有煞車下放吸氣（底部不彈跳），帶著爆發意圖果斷向上彎舉同時吐氣，手腕全程如握鐵鎚保持剛性中立，不晃腰。【碎顱者】仰臥平凳吐氣壓低肋骨，1.5–2.5 秒有煞車下放吸氣至太陽穴/頭頂兩側（上臂略微往後斜 15° 保持持續張力、底部不彈跳），吐氣帶著爆發意圖伸直雙臂。",
+              "【A 鎚式彎舉】背靠 75° 椅墊踩穩足底，吸氣有煞車下放 1.5–2.5 秒（底部不彈跳），吐氣果斷向上彎舉，手腕全程如握鐵鎚保持剛性中立不勾腕。【B 過頭三頭屈伸】舉高前先吐氣壓低肋骨貼穩椅背防止拱腰；吸氣有煞車控制 1.5–2.5 秒往後頸深處充分拉伸三頭長頭（微停 0.5 秒不彈跳），吐氣帶著爆發意圖伸直雙臂。",
             setupAndExecution: [
-              "動作 A（鎚式彎舉）：雙手對握（掌心相對）啞鈴，手肘固定於身側，舉至肩前高度微停，控制下放至完全伸直（可強化前臂外緣與二頭厚度）。做完 10–14 下。",
-              "不休息直接仰躺平板凳進入動作 B（碎顱者）：雙手對握舉起啞鈴並讓上臂略往頭頂方向後傾約 15°。",
-              "保持上臂固定不動，僅彎曲手肘將啞鈴放至耳朵兩側上方深層拉伸三頭肌，再發力推直回到原斜角度。",
-              "兩動作都完成後休息 90 秒，重複 3 輪。"
+              "椅背順勢調至 75°（從 30° 一扳到位），臀部與上背貼穩椅面、雙腳踩實地面。",
+              "【動作 A｜鎚式彎舉】：雙手對握（掌心相對、拇指朝上）各持一隻啞鈴，手肘鎖定於體側不前晃，彎舉至肩前高度微停，控制下放至接近伸直。完成 10–14 下。",
+              "【動作 B｜過頭上斜三頭屈伸】：不休息！雙手直接舉起這對啞鈴（採對握各持一隻，或雙手合托其中一隻較重啞鈴）至耳側斜上方，上臂固定朝天，控制屈肘下放深拉伸後吐氣推直，完成 10–14 下。",
+              "兩動作連續完成算 1 輪，休息 90 秒，共執行 3 輪。"
             ],
             commonMistakes: [
-              "錯誤：碎顱者上臂完全垂直 90° 導致頂端零阻力 → 修正：將上臂往頭後方微傾 15°。",
-              "錯誤：鎚式彎舉前後甩腰 → 修正：背靠牆或靠高椅背嚴格執行。"
+              "錯誤：鎚式彎舉手腕內勾或聳肩借力 → 修正：緊靠 75° 椅背、手腕像握鐵鎚維持剛性直線。",
+              "錯誤：過頭屈伸為追求下放深度而狂挺腰離墊 → 修正：吐氣關緊下肋骨、下背穩貼椅墊，若單手握 1 隻更順手也可用單臂過頭屈伸交替。"
             ],
             loadAdjustment:
-              "兩動作通常可用接近的重量（例如單手 8–12kg 起跳），節省大量換片時間！任一動作先失守借力時就停組。",
+              "雙手對握各拿 6–10kg 即可兩動作直接共用零換片（或鎚式雙手各 8–10kg、過頭共托其中一隻 12–16kg）。任一動作先失守借力即停組；全數標準做滿 3×14 後再漸進加 1–2kg。",
             videos: makeVideos(
-              "手臂 二頭 三頭 握力",
-              "鎚式彎舉 三頭 肘痛",
-              "Jeff Nippard hammer curl skull crusher dumbbell",
-              "搜尋「金剛熊說康復 握力 彎舉」",
+              "肱肌 鎚式彎舉 頸後臂屈伸",
+              "肱肌握法 長頭臂屈伸",
+              "hammer curl overhead dumbbell tricep extension form",
+              "黃金雙金剛熊直接對口肱肌握法與三頭長頭法則，附全球高觀看示範",
               [
                 {
-                  id: "lmIo_gVE8T4",
-                  label: "動作 A：啞鈴鎚式彎舉",
-                  author: "TylerPath",
-                  title: "How to make dumbbell hammer curls BETTER"
-                },
-                {
-                  id: "iuYB_fLp26Q",
-                  label: "動作 B：啞鈴碎顱者",
-                  author: "Hazzytrainer",
-                  title: "5 Steps to Perfect Dumbbell Skullcrushers"
-                },
-                {
-                  id: "VJtS3fw3IdU",
-                  label: "金剛熊：手腕力線保護",
+                  id: "MTjkqxlgDg4",
+                  label: "🐻 金剛熊：握對啞鈴才能練大肱肌",
                   author: "David Miao | 金剛熊說康復",
-                  title: "二頭肌沒感覺？別再甩大重量了，先看看你的手腕！"
+                  title: "先把啞鈴握對，才能把肱肌練大"
+                },
+                {
+                  id: "Gmp3VgWgQkI",
+                  label: "🐻 金剛熊：過頭三頭長頭黃金法則",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "頸後臂屈伸，雙手不如單手！揭秘長頭訓練的黃金法則"
+                },
+                {
+                  id: "zC3nLlEvin4",
+                  label: "🏆 全球高觀看：啞鈴鎚式彎舉",
+                  author: "ScottHermanFitness",
+                  title: "How To: Dumbbell Hammer Curl"
+                },
+                {
+                  id: "-Vyt2QdsR7E",
+                  label: "🏆 全球高觀看：過頭三頭屈伸",
+                  author: "ScottHermanFitness",
+                  title: "How To: Standing Overhead Dumbbell Tricep Extension"
                 }
               ]
             )
           }
         ],
         cooldown: {
-          title: "上肢綜合日降壓 ＋ 性功能專項整合（5 + 10 分鐘）",
-          detail:
-            "胸大肌靠門框溫和伸展各 30 秒 ＋ 雙手過頭拉伸三頭各 30 秒 ＋ 仰臥 90-90 慢吐氣呼吸 8 次；接著直接銜接週四 10 分鐘「髖骨盆彈性活化」（骨盆時鐘＋青蛙式＋半跪髖屈肌），順便舒緩週三腿日緊繃。"
+          title: "上肢綜合日降壓 ＋ 週四 10 分鐘髖骨盆專項（4 + 10 分鐘）",
+          duration: "4 分鐘 ＋ 10 分鐘專項",
+          detail: "先用免門框靠牆胸肌拉伸與嬰兒式鬆開胸背張力，接著趁體溫高直接進入每週第 2 次「10 分鐘髖骨盆彈性活化」，同步幫週三腿日排酸。",
+          items: [
+            { name: "靠牆轉體胸大肌伸展（免門框）", duration: "各側 30 秒", seconds: 30, cue: "前臂平貼牆面、雙肩下沉，輕輕轉開軀幹配合長吐氣伸展胸大肌。" },
+            { name: "寬膝嬰兒式斜前延伸（拉背闊＋三頭）", duration: "45 秒", seconds: 45, cue: "雙手向前延伸貼地，額頭放鬆著墊，做 5 次深吸慢吐釋放上背與手臂張力。" },
+            { name: "週四專項銜接：10 分鐘髖骨盆彈性活化", duration: "10 分鐘", seconds: 600, cue: "直接點擊下方按鈕進入專區，完成骨盆時鐘臀橋＋青蛙式＋半跪髖屈肌（兼解週三腿痠）。" }
+          ],
+          linkSexualHealth: true
         }
       },
 
       {
         id: "day-5",
         code: "LOWER",
-        title: "Day 5｜腿日 B（臀腿後側鏈＋單邊穩定）",
-        subtitle: "彈力帶複合突破 50kg 上限 × 腳跟墊高股四頭 × 單邊抗旋轉骨盆力",
-        recommendedDay: "週五 19:15–20:40",
-        estimatedMinutes: 85,
-        focusMuscles: ["膕繩肌與臀大肌", "股四頭深蹲深度", "單邊骨盆穩定", "核心抗旋轉"],
+        title: "Day 5｜腿日 B（後側鏈 RDL＋深蹲＋保加利亞＋腿後勾＋小腿＋免門框 3D 核心）",
+        subtitle: "彈力帶複合破限 × 週五高 CP 複用保加利亞分腿蹲與單腳提踵 × 100% 免門框核心",
+        recommendedDay: "週五 19:15–20:33",
+        estimatedMinutes: 78,
+        focusMuscles: ["膕繩肌（伸髖＋屈膝雙軌道）", "臀大肌與股四頭肌", "小腿腓腸/比目魚（每週 2 練）", "3D 抗旋轉核心"],
         prepRoutine: [
           {
-            name: "雙按摩球豎脊肌放鬆 ＋ 單球臀肌激痛點釋放",
-            duration: "4 分鐘",
-            tools: "雙按摩球 ＋ 單按摩球",
+            stepTag: "Step 1｜微解鎖",
+            name: "單球臀中肌/梨狀肌微釋放 ＋ 足底三點喚醒",
+            duration: "2 分鐘",
+            tools: "單按摩球",
             detail:
-              "坐靠牆用雙按摩球從中背沿脊椎兩側鬆動至上腰（勿壓腰椎骨），再坐姿用單按摩球滾壓臀中肌與梨狀肌各 45 秒，解除週三腿日累積的後側張力。",
+              "坐姿翹腳成 4 字型，單球按壓臀中肌與梨狀肌痛點各側 35 秒釋放週三腿日張力；起身赤腳踩單球快速喚醒雙側足底三點各 25 秒。",
             videos: makeVideos(
               "臀肌 梨狀肌 放鬆",
-              "下背 臀部 放鬆",
+              "臀部不對稱 足踝",
               "glute medius piriformis ball release",
-              "搜尋「金剛熊說康復 臀部不對稱」",
+              "搜尋「金剛熊說康復 臀部不對稱」與「足踝」",
               [
                 {
                   id: "RpV2HNsOBro",
-                  label: "金剛熊：改善臀部不對稱",
+                  label: "🐻 金剛熊：改善臀部不對稱",
                   author: "David Miao | 金剛熊說康復",
                   title: "臀部出現不對稱？4個訓練動作教你改善"
                 },
                 {
-                  id: "PAQcY5AAaN0",
-                  label: "金剛熊：臀部肌群活化",
+                  id: "GN4ZvkKJ55M",
+                  label: "🐻 金剛熊：足踝功能高效訓練",
                   author: "David Miao | 金剛熊說康復",
-                  title: "一分鐘教你把臀部上方練得飽滿"
+                  title: "如何讓足踝功能訓練的效果更高效？"
                 }
               ]
             )
           },
           {
-            name: "靠椅 90-90 呼吸 ＋ 翹臀圈徒手深蹲與髖鉸鏈",
-            duration: "4 分鐘",
-            tools: "普通椅子 ＋ 翹臀圈",
+            stepTag: "Step 2｜骨盆歸位與髖鉸鏈",
+            name: "金剛熊骨盆歸位熱身 ＋ 徒手髖鉸鏈與翹臀圈深蹲",
+            duration: "2.5 分鐘",
+            tools: "翹臀圈 ＋ 瑜珈墊",
             detail:
-              "5 次 90-90 呼吸重建腹壓與盆底彈性後，執行 10 次徒手髖鉸鏈＋10 次翹臀圈深蹲，確認今日髖關節滑順無卡頓。",
+              "先執行金剛熊骨盆歸位建立 360° 腹壓，接著徒手做 10 次髖鉸鏈（感覺屁股往後推、大腿後側緊繃）＋ 10 次翹臀圈徒手深蹲，喚醒後側鏈與膝蓋對位。",
             videos: makeVideos(
               "骨盆 深蹲 呼吸",
               "髖關節 骨盆歸位 熱身",
@@ -1999,15 +2264,43 @@
               [
                 {
                   id: "nrZmaXvFKfM",
-                  label: "金剛熊：骨盆瞬間歸位",
+                  label: "🐻 金剛熊：深蹲前骨盆瞬間歸位",
                   author: "David Miao | 金剛熊說康復",
                   title: "深蹲前必做！這個熱身讓你的骨盆瞬間歸位！"
                 },
                 {
-                  id: "AnvRX080sR4",
-                  label: "90-90 呼吸動作示範",
-                  author: "Athletic Edge Physical Therapy",
-                  title: "90/90 Wall Breathing"
+                  id: "PAQcY5AAaN0",
+                  label: "🐻 金剛熊：臀部發力活化",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "一分鐘教你把臀部上方練得飽滿"
+                }
+              ]
+            )
+          },
+          {
+            stepTag: "Step 3｜主項遞增暖身",
+            name: "RDL 2 組遞增升溫（校對膝微彎 15° 與 360° 腹壓）",
+            duration: "3 分鐘",
+            tools: "雙啞鈴或槓鈴 ＋ 45kg 彈力帶",
+            detail:
+              "直接用第 1 主項 RDL 執行：50% 重量（免彈力帶）× 8 下確認屈髖不圓腰 → 休 45 秒 → 70% 重量（或空桿＋彈力帶）× 4 下校準張力平滑 → 休 60 秒進正式組。",
+            videos: makeVideos(
+              "硬拉 呼吸 盆底肌",
+              "直腿硬拉 告別腰酸",
+              "romanian deadlift warmup form",
+              "暖身階段先確認全程頂端吸氣換氣、不悶氣",
+              [
+                {
+                  id: "tzEtyLbWOTg",
+                  label: "🐻 金剛熊：硬拉告別腰酸",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "直腿硬拉別把腰挺太直！告別彈響髖與站立腰酸！"
+                },
+                {
+                  id: "_oyxCn2iSjU",
+                  label: "🏆 全球高觀看：RDL 完美教學",
+                  author: "Jeff Nippard",
+                  title: "HOW TO DO ROMANIAN DEADLIFTS (RDLs)"
                 }
               ]
             )
@@ -2016,53 +2309,53 @@
         exercises: [
           {
             id: "d5-banded-rdl",
-            name: "彈力帶複合阻力槓鈴硬舉／RDL",
-            enName: "Banded Barbell Romanian Deadlift",
-            equipment: "啞鈴組接成槓鈴（最高 ~50kg）＋ 45kg 彈力帶",
-            targetMuscles: ["膕繩肌", "臀大肌（頂峰與離心雙重高張力）", "下背穩定"],
+            name: "彈力帶複合阻力槓鈴／雙啞鈴 RDL",
+            enName: "Banded Barbell / Dumbbell Romanian Deadlift",
+            equipment: "雙 25kg 啞鈴直出（或接桿成槓鈴最高 ~50kg）＋ 45kg 彈力帶（腳踩免門框）",
+            targetMuscles: ["膕繩肌", "臀大肌（頂峰與離心雙重高張力）", "下背等長穩定"],
             sets: 4,
             reps: "8–10",
             rir: "2",
             restSeconds: 150,
             tempo: "2-1-X-0",
             whyHighROI:
-              "神級居家破限組合！單靠 50kg 槓鈴對有經驗的練者可能不夠重，把 45kg 彈力帶踩在腳底並繞過槓鈴兩側，能在起身鎖定階段額外疊加大量張力，把居家器材效能搾到極限。",
+              "居家破限神級組合！把 45kg 彈力帶踩在腳底並繞過槓鈴兩側（若懶得組槓鈴，也可直接雙手各拿 25kg 啞鈴同時握住腳踩的彈力帶兩端！），在伸髖頂峰疊加巨大阻力，徹底釋放居家 50kg 天花板。",
             davidMiaoBreathing:
-              "務必遵守 David Miao 硬舉內壓原則：起槓前站直先做 360° 吸氣灌滿腹腔（不要在底部圓背時才倉促吸氣！），維持核心氣囊保護脊椎有煞車不拖戲下放 1.5–2.5 秒、底部不彈跳；帶著爆發意圖伸髖拉起過膝蓋最重區間後吐氣，站直完全吐氣並重新吸氣進入下一次，嚴禁連做 8 下全程悶死氣造成內壓暴衝傷害盆底肌。",
+              "務必遵守 David Miao 硬舉內壓原則：起槓前站直先做 360° 吸氣灌滿腹腔（不要在底部圓背時才倉促吸氣！），維持核心氣囊保護脊椎有煞車不拖戲下放 1.5–2.5 秒、底部不彈跳；帶著爆發意圖伸髖拉起過膝蓋最重區間後吐氣，站直完全換氣進入下一次，嚴禁連做 8 下悶死氣傷害盆底肌。",
             setupAndExecution: [
-              "將 45kg 彈力帶兩端分別套上槓鈴左右兩側（接近槓片內側），雙腳與肩同寬直接踩穩彈力帶中段（足底三點踩實壓住帶子防止滑動）。",
-              "若彈力帶張力過強，先不加滿槓片，以 20–30kg 槓鈴＋彈力帶開始測試軌跡。",
-              "屈髖後推臀部、膝蓋微彎鎖定 15°，有煞車不拖戲（1.5–2.5 秒）讓槓鈴貼緊腿部滑至小腿上段微停 0.5 秒（不彈跳），再帶著爆發意圖伸髖推回站直（只有已達 50kg＋彈力帶仍太輕封頂時才啟用 3–4 秒慢離心工具）。"
+              "將 45kg 彈力帶兩端套在槓鈴兩側（或雙手各抓一端配雙啞鈴），雙腳與肩同寬直接踩實彈力帶中段（足底三點壓穩防滑動）。",
+              "若彈力帶張力偏強，先以 20–30kg 配重＋彈力帶測試軌跡平滑度。",
+              "屈髖後推臀部、膝蓋微彎鎖定 15°，有煞車不拖戲（1.5–2.5 秒）讓重量貼腿滑至小腿上段微停 0.5 秒（不彈跳），再帶著爆發意圖伸髖推回站直。"
             ],
             commonMistakes: [
-              "錯誤：在底部鬆掉核心憋氣死硬拉 → 修正：每次下放前都在頂端建立好完整腔壓。",
-              "錯誤：彈力帶沒踩對稱導致兩側拉力不均 → 修正：雙腳踩點距中心等寬。"
+              "錯誤：在底部鬆掉核心憋氣硬拉 → 修正：每次下放前都在頂端建立完整 360° 腔壓。",
+              "錯誤：彈力帶沒踩對稱導致左右拉力不均 → 修正：雙腳踩點距中心等寬。"
             ],
             loadAdjustment:
-              "【連練第 5 天防呆原則】：因距週三腿日 A 僅 48 小時，本項嚴守 RIR 2（不拼力竭）！先用空接桿＋彈力帶試做 1 組暖身確認張力平滑；主訓練從 25–30kg 槓鈴＋彈力帶起跳，全做滿 4×10 且腰部零緊繃後每次增加 2.5–5kg 槓片。",
+              "【連練第 5 天防呆原則】：因距週三腿日 A 僅 48 小時，本項嚴守 RIR 2（不拼力竭）！全做滿 4×10 且腰部零緊繃後每次加 2.5–5kg。",
             videos: makeVideos(
               "硬拉 呼吸 盆底肌",
               "硬拉 內傷 呼吸",
-              "banded barbell RDL form",
+              "banded romanian deadlift form",
               "搜尋「金剛熊說康復 硬拉 呼吸」",
               [
                 {
-                  id: "jaRAR9l1e2o",
-                  label: "動作示範：彈力帶槓鈴 RDL",
-                  author: "RZN Athletics",
-                  title: "Banded Romanian Deadlift Demo"
-                },
-                {
                   id: "tzEtyLbWOTg",
-                  label: "金剛熊：硬拉告別腰酸",
+                  label: "🐻 金剛熊：硬拉告別腰酸",
                   author: "David Miao | 金剛熊說康復",
                   title: "直腿硬拉別把腰挺太直！告別彈響髖與站立腰酸！"
                 },
                 {
                   id: "exZXpneZqNI",
-                  label: "金剛熊：硬拉與盆底肌",
+                  label: "🐻 金剛熊：硬拉與盆底肌",
                   author: "David Miao | 金剛熊說康復",
                   title: "《呼吸與訓練》寬距蹲與硬拉對盆底肌的破壞"
+                },
+                {
+                  id: "jaRAR9l1e2o",
+                  label: "🏆 動作示範：彈力帶複合 RDL",
+                  author: "RZN Athletics",
+                  title: "Banded Romanian Deadlift Demo"
                 }
               ]
             )
@@ -2071,249 +2364,279 @@
             id: "d5-heel-squat",
             name: "腳跟墊高高腳杯深蹲",
             enName: "Heel-Elevated Goblet Squat",
-            equipment: "25kg 可調式啞鈴 × 1 ＋ 穩固墊高物（約 2–3cm 硬木板或槓片）",
+            equipment: "25kg 可調式啞鈴 × 1 ＋ 穩固墊高物（2–3cm 硬墊或槓片）",
             targetMuscles: ["股四頭肌極致拉伸與刺激（膝蓋前推最大化）"],
             sets: 3,
             reps: "10–14",
-            rir: "1–2",
+            rir: "2",
             restSeconds: 120,
             tempo: "2-1-X-0",
             whyHighROI:
-              "許多亞洲男性受限於足踝背屈角度，普通深蹲蹲不深或易圓腰。腳跟墊高 2–3 公分能立刻釋放踝關節限制，讓膝蓋大幅安全前移、上半身更直立，帶來極致的股四頭肌刺激且保護腰椎！",
+              "腳跟墊高 2–3 公分立刻解放踝關節背屈限制，讓膝蓋大幅安全前移、上半身保持直立無圓腰，將全週股四頭肌直接訓練量推上黃金 13 組（週三 7 組＋週五 6 組）！",
             davidMiaoBreathing:
-              "David Miao 也曾專門解析足踝距骨卡頓造成的深蹲問題。墊高腳跟後仍要確保「大腳趾球與小腳趾球踩死地面」，頂端吸滿 360° 腹壓有煞車不拖戲下蹲 1.5–2.5 秒到底部大腿貼緊小腿，微停 0.5 秒不彈跳，帶著爆發意圖推起過半後吐氣。",
+              "墊高腳跟後仍要確保「大腳趾球與小腳趾球踩死地面」，頂端吸滿 360° 腹壓有煞車不拖戲下蹲 1.5–2.5 秒到底部大腿貼近小腿，微停 0.5 秒不彈跳，帶著爆發意圖推起過半後吐氣。",
             setupAndExecution: [
-              "找兩塊等厚、防滑穩固的硬墊或扁平槓片墊在雙腳腳跟下方約 2–3 公分（前腳掌踩實地面）。",
-              "雙手捧高腳杯啞鈴緊貼胸前，手肘微朝下夾住。",
-              "有煞車不拖戲（1.5–2.5 秒）垂直下蹲到底部最深處（骨盆依然保持正位不眨眼），微停 0.5 秒感受股四頭極致拉開且底部不彈跳，再帶著爆發意圖推起。"
+              "找兩塊等厚、防滑穩固的硬墊或扁平槓片墊於腳跟下約 2–3 公分（前腳掌踩實地面）。",
+              "雙手捧高腳杯啞鈴緊貼胸前，手肘微朝下夾住、下肋骨收納不頂飛。",
+              "有煞車不拖戲（1.5–2.5 秒）垂直下蹲至不眨眼的最深處，微停 0.5 秒感受股四頭極致拉伸且底部不彈跳，再帶著爆發意圖推起。"
             ],
             commonMistakes: [
-              "錯誤：墊太高導致前腳掌重心滑動 → 修正：墊高 2–3 公分即可，務必防滑穩固。",
-              "錯誤：底部急促反彈 → 修正：保持 1.5–2.5 秒有煞車下放＋0.5 秒底部微停（只有在動作失控修軌跡或 25kg 封頂時，才把 3–4 秒慢離心拿出來當工具用）。"
+              "錯誤：墊太高導致前腳掌重心前滑 → 修正：墊高 2–3 公分即可，務必防滑。",
+              "錯誤：週五連練第 5 天拼到力竭塌腰 → 修正：嚴守 RIR 2，保留品質給後面的保加利亞分腿蹲與週六拳擊。"
             ],
             loadAdjustment:
-              "建議 14–20kg 起跳；因底部行程極深，會比平地高腳杯感覺重很多！做滿 3×14（RIR 1–2）再逐步加重量至 25kg。",
+              "建議 14–20kg 起跳；全做滿 3×14（RIR 2）再逐步加至 25kg 滿載（封頂後啟用底部停頓 1.5 秒或雙手前蹲破限）。",
             videos: makeVideos(
               "蹲不下去 足踝",
               "深蹲 膝蓋痛 距骨",
-              "Jeff Nippard heel elevated goblet squat",
+              "heel elevated goblet squat quads",
               "搜尋「金剛熊說康復 蹲不下去 足踝」",
               [
                 {
-                  id: "RUXLuZ_GLrE",
-                  label: "動作示範：腳跟墊高深蹲",
-                  author: "nutritioneering",
-                  title: "Heel Elevated Goblet Squat For Blasting Quads"
-                },
-                {
                   id: "-Nnwk8lcXZE",
-                  label: "金剛熊：足踝卡死解法",
+                  label: "🐻 金剛熊：足踝卡死解法",
                   author: "David Miao | 金剛熊說康復",
                   title: "深蹲下不去腳踝總卡死？練腿前先搞小腿，足背屈暴漲30度！"
+                },
+                {
+                  id: "RUXLuZ_GLrE",
+                  label: "🏆 動作示範：腳跟墊高高腳杯深蹲",
+                  author: "nutritioneering",
+                  title: "Heel Elevated Goblet Squat For Blasting Quads"
                 }
               ]
             )
           },
           {
-            id: "d5-reverse-lunge",
-            name: "啞鈴向後跨步弓箭步",
-            enName: "Dumbbell Reverse Lunge",
-            equipment: "25kg 可調式啞鈴 × 2",
-            targetMuscles: ["臀大肌", "股四頭肌", "單腳動態平衡與步態整合"],
+            id: "d5-bss",
+            name: "保加利亞分腿蹲（週五第 2 練｜微偏臀深拉伸版）",
+            enName: "Bulgarian Split Squat (Glute-Biased Stance)",
+            equipment: "25kg 可調式啞鈴 × 2（或單隻對側負重）＋ 健身椅／普通椅子",
+            targetMuscles: ["臀大肌極致深拉伸", "前腳股四頭肌", "骨盆單邊水平穩定"],
             sets: 3,
-            reps: "10–12 / 側",
+            reps: "8–12 / 側",
             rir: "1–2",
             restSeconds: 90,
             tempo: "2-1-X-0",
             whyHighROI:
-              "相較向前跨步弓箭步，向後跨步（Reverse Lunge）對膝關節剪力極低，同時將重心集中在固定不動的前腳臀部與股四頭，非常契合動態步態與骨盆控制訓練。",
+              "高 CP 值王牌每週 2 練全面升級！取代原本較弱的向後跨步弓箭步；週五站距可比週三略遠半個腳掌並微前傾 15°，把更多深拉伸張力送進臀大肌，同時補齊被取代的單腿臀橋單邊刺激（且深拉伸臀肌肥大效果更強）！",
             davidMiaoBreathing:
-              "站立前先對齊前腳足底三點；吸氣緩緩向後跨出一大步（跨在與骨盆同寬的軌道上，勿走鋼索），身體保持微前傾 10°、核心腹壓不散；前腳發力踩穿地板站回併步時吐氣。",
+              "前腳足底三點扎根、後腳輕搭椅面不死蹬；頂端吸氣建立核心腹壓，有煞車下蹲 1.5–2.5 秒讓臀部往斜後下方摺疊拉滿，底部微停 0.5 秒不彈跳，前腳全腳掌推地起身過半後吐氣，保持兩側骨盆完全水平不傾斜。",
             setupAndExecution: [
-              "雙手各持啞鈴垂於身側，肩膀下沉不聳肩。",
-              "單腳向後跨步並有煞車不拖戲（1.5–2.5 秒）下放，直到雙膝各彎曲呈約 90°（後膝輕輕懸停在瑜珈墊上方 2 公分，不要重摔撞地或彈跳）。",
-              "重心 85% 留在前腳足底，前腳臀與大腿帶著爆發意圖踩穿地板拉回身體回到雙腳並立。"
+              "坐於健身椅（或靠牆穩固椅子）邊緣伸直前腳定位，週五可將前腳再往前微移約半個腳掌，軀幹自然前傾約 15°（偏臀大肌拉伸軌道）。",
+              "雙腳維持與骨盆同寬的兩條平行軌道，絕不排成一條線；先從較弱側腳開練。",
+              "有煞車控制 1.5–2.5 秒往斜後下方坐入前側髖關節，蹲至前大腿平行地面或略低，微停 0.5 秒不彈跳後以臀股合力推起。"
             ],
             commonMistakes: [
-              "錯誤：靠後腳大力往前蹬回 → 修正：想像用前腳腳跟與全腳掌把身體往前上方拖回來。",
-              "錯誤：跨步太窄導致左右搖晃 → 修正：雙腳維持平行兩條鐵軌寬度。"
+              "錯誤：站成走鋼索一直線導致重心狂晃 → 修正：兩腳左右拉寬與骨盆同寬。",
+              "錯誤：後腳過度蹬椅或圓腰塌胸 → 修正：90% 重量放前腳掌，脊椎隨前傾保持直線。"
             ],
             loadAdjustment:
-              "建議雙手各 10–14kg 起跳；可採單側做完一組或左右交替執行，全部穩做 3×12/側（RIR 1–2）後再各加 2kg。",
+              "可延續週三保加利亞分腿蹲的重量紀錄同步推進！兩側都穩做 3×12（RIR 1–2）且骨盆零歪斜後，下次合計加 2kg。",
             videos: makeVideos(
-              "步態 膝痛 骨盆",
-              "弓箭步 膝蓋痛 步態",
-              "reverse lunge dumbbell form glute focus",
-              "搜尋「金剛熊說康復 足踝訓練」",
+              "臀部不對稱 分腿蹲",
+              "保加利亞分腿蹲 正確姿勢",
+              "bulgarian split squat glute bias",
+              "已置頂您指定的保加利亞分腿蹲教學影片，並附金剛熊臀部不對稱改善解析",
               [
                 {
-                  id: "J9MpoAQCjos",
-                  label: "動作示範：向後跨步弓箭步",
-                  author: "The Strength Center",
-                  title: "Dumbbell Reverse Lunge"
-                },
-                {
-                  id: "GN4ZvkKJ55M",
-                  label: "金剛熊：足踝穩定與發力",
-                  author: "David Miao | 金剛熊說康復",
-                  title: "如何讓足踝功能訓練的效果更高效？"
-                }
-              ]
-            )
-          },
-          {
-            id: "d5-sl-bridge",
-            name: "單腿負重臀橋／椅子抬腳臀橋 ＋ 翹臀圈",
-            enName: "Single-Leg / Feet-Elevated Glute Bridge",
-            equipment: "單隻啞鈴（置於髖部）＋ 普通椅子（選配抬腳）＋ 翹臀圈 ＋ 瑜珈墊",
-            targetMuscles: ["單側臀大肌（修復左右大小與發力不對稱）", "膕繩肌"],
-            sets: 3,
-            reps: "12–15 / 側",
-            rir: "1",
-            restSeconds: 75,
-            tempo: "2-0-X-1",
-            whyHighROI:
-              "徹底利用普通椅子與翹臀圈！單腿負重能讓輕重量也產生巨大單側臀肌刺激，並精準修正日常翹腳或站三七步引起的骨盆旋轉與臀部不對稱。",
-            davidMiaoBreathing:
-              "仰躺屈膝，先吐氣把下肋骨與腰部輕壓平瑜珈墊；發力前吸氣準備，吐氣時先輕輕向上喚醒盆底肌、再用單側臀大肌頂起骨盆（切記不要頂成腰椎拱橋！），頂峰停 1 秒保持兩側骨盆完全水平。",
-            setupAndExecution: [
-              "仰躺瑜珈墊，一腳踩實地面（或將腳跟踩在穩固的普通椅子邊緣增加伸髖幅度），另一腿屈膝抬起不幫忙。",
-              "把一隻啞鈴橫放在工作側的腹股溝髖摺痕上（墊摺疊毛巾），另一手扶穩。",
-              "吐氣以工作腳腳跟發力帶著爆發意圖頂起臀部至軀幹與大腿呈直線，停頓 1 秒夾臀，有煞車控制 1.5–2.5 秒回地面（輕觸不彈跳即起）。"
-            ],
-            commonMistakes: [
-              "錯誤：非工作側骨盆往下掉歪斜 → 修正：想像肚臍前放了一杯水，推起過程中不能灑出來。",
-              "錯誤：大腿後側抽筋 → 修正：檢查是否只用腳尖踩或把腳放太遠，將腳拉近屁股一些。"
-            ],
-            loadAdjustment:
-              "先從「徒手單腿抬腳臀橋」找準發力感！一旦能穩做 3×15 且無抽筋腰痠，才把 6–15kg 啞鈴放上工作側髖部逐步遞增。",
-            videos: makeVideos(
-              "臀部不對稱 臀橋",
-              "4個訓練動作改善臀部不對稱",
-              "single leg glute bridge pelvic stability",
-              "搜尋「金剛熊說康復 改善臀部不對稱」",
-              [
-                {
-                  id: "91EUeiZsSNc",
-                  label: "動作示範：單腿負重臀橋",
-                  author: "Ignite Phyzio & Sports Performance",
-                  title: "Dumbbell Single Leg Glute Bridge"
+                  id: "-TAXvBnVh_4",
+                  label: "⭐ 指定教學：保加利亞分腿蹲正確姿勢",
+                  author: "身体升级",
+                  title: "別再把保加利亞分腿蹲搞砸了（正確姿勢！）"
                 },
                 {
                   id: "RpV2HNsOBro",
-                  label: "金剛熊：改善臀部不對稱",
+                  label: "🐻 金剛熊：改善臀部不對稱",
                   author: "David Miao | 金剛熊說康復",
                   title: "臀部出現不對稱？4個訓練動作教你改善"
+                },
+                {
+                  id: "e4DUtW9Cank",
+                  label: "🐻 金剛熊：腿部肌肉失衡糾正",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "腿部肌肉失衡的糾正訓練"
                 }
               ]
             )
           },
           {
             id: "d5-band-hamstring",
-            name: "彈力帶／瑜珈墊滑行腿後勾",
-            enName: "Band / Slider Hamstring Curl",
-            equipment: "45kg 彈力帶（低點固定）或光滑地板＋毛巾雙腳滑行",
-            targetMuscles: ["膕繩肌（膝屈曲功能，補齊 RDL 沒練到的肌肉頭）"],
+            name: "瑜珈墊毛巾滑行腿後勾（免門框膕繩肌屈膝）",
+            enName: "Supine Towel / Slider Hamstring Curl",
+            equipment: "光滑地板＋小毛巾／滑順襪子 ＋ 瑜珈墊（完全免門框）",
+            targetMuscles: ["膕繩肌（屈膝功能＋股二頭肌短頭，全週唯一不可取代）"],
             sets: 3,
             reps: "12–15",
             rir: "0–1",
             restSeconds: 75,
             tempo: "2-0-X-1",
             whyHighROI:
-              "膕繩肌既有「伸髖（RDL）」也有「屈膝（腿後勾）」功能！研究證實加入膝屈曲動作才能完整刺激股二頭肌短頭與整體大腿後側，居家用彈力帶或滑行毛巾就能完美取代健身房俯臥腿彎舉機。",
+              "全週唯一一個「屈膝（Knee Flexion）」膕繩肌動作！RDL 只練伸髖，練不到股二頭肌短頭；毛巾滑行腿後勾 100% 免門框就能完美取代健身房腿彎舉機並保護前十字韌帶。",
             davidMiaoBreathing:
-              "執行滑行腿後勾（臀橋姿勢下將腳跟滑出再勾回）時，務必先吐氣收緊肋骨與臀肌維持骨盆中立，不可讓腰部下掉！滑出伸直時吸氣有煞車控制 1.5–2.5 秒（底部不鬆掉反彈），以大腿後側帶著爆發意圖勾回時吐氣收縮。",
+              "低位臀橋起手先吐氣收緊下肋骨與微後傾骨盆，絕不讓腰部塌陷！雙腳跟往前滑出伸直時吸氣有煞車控制 1.5–2.5 秒（底部臀部不碰地、不反彈），用大腿後側帶著果斷意圖勾回時吐氣收縮。",
             setupAndExecution: [
-              "【滑行版（最推薦且無需錨點）】：穿襪子或腳跟踩兩條小毛巾在光滑地板，先仰躺於瑜珈墊末端。",
-              "抬起臀部離開地面約 10 公分進入低位臀橋（保持骨盆後傾、不頂腰）。",
-              "有煞車不拖戲地控制 1.5–2.5 秒將雙腳腳跟往前滑出去直到腿接近伸直（臀部全程不碰地、底部不鬆掉反彈），再以大腿後側帶著爆發意圖果斷勾回起始位置（初期想先練控制時，才短暫用 3–4 秒慢離心當修正工具）！",
-              "若覺得太難，可改為俯臥在墊上，將 45kg 彈力帶套在穩固椅腳/重啞鈴上另一端套腳踝做俯臥彈力帶腿後勾。"
+              "穿滑順襪子或腳跟踩兩條小毛巾在光滑地板，仰躺於瑜珈墊末端。",
+              "吐氣抬起臀部離開地面約 5–10 公分進入低位臀橋（保持骨盆微後傾、下背平直）。",
+              "有煞車控制 1.5–2.5 秒將雙腳跟平順向前滑出至腿接近伸直（臀部全程懸空不摔地），再以大腿後側爆發勾回起始位並頂峰停 1 秒。"
             ],
             commonMistakes: [
               "錯誤：滑出去時腰部過度反弓 → 修正：收緊下腹保持骨盆微後傾，臀部離地 5–10 公分即可。",
-              "錯誤：只用離心放出去、不用勾回來（若初期力氣不足可先練離心滑出，落地再收回）。"
+              "錯誤：初期力氣不夠無法勾回 → 修正：先採「雙腳慢滑出（3 秒）→ 臀部落地輕鬆收回」練離心 2 週即可完整勾回。"
             ],
             loadAdjustment:
-              "離心滑行版極重！初期可雙腳同時做滿 10 下、或「雙腳滑出→單腳協助收回」；熟練做滿 3×15 後可進階成單腳滑行腿後勾。",
+              "雙腳滑行張力就極強！穩做 3×15（RIR 0–1）後可進階為「雙腳勾回＋單腳控制滑出」或單腳滑行腿後勾。",
             videos: makeVideos(
               "膕繩肌 膝痛",
-              "大腿後側 滑行 臀橋",
-              "slider hamstring curl supine bridge form",
+              "膕繩肌 功能解剖",
+              "sliding hamstring curl form",
               "搜尋「金剛熊說康復 膕繩肌」",
               [
                 {
-                  id: "hDZFKJT6nvM",
-                  label: "動作示範：毛巾滑行腿後勾",
-                  author: "Army Football S&C",
-                  title: "Towel Hamstring Curl"
-                },
-                {
                   id: "jemTnhf8xOE",
-                  label: "金剛熊：膕繩肌功能解剖",
+                  label: "🐻 金剛熊：膕繩肌功能解剖",
                   author: "David Miao | 金剛熊說康復",
                   title: "腘繩肌：被忽視的全身功能核心與解剖奧秘"
+                },
+                {
+                  id: "Dlazt593cuA",
+                  label: "🏆 高觀看示範：強化膕繩肌滑行勾",
+                  author: "The FARM with Dr. Beau Beard",
+                  title: "A Simple Way to Build Stronger Hamstrings"
+                },
+                {
+                  id: "UaecXxAgsKA",
+                  label: "🏆 動作示範：仰臥滑行腿後勾",
+                  author: "Theory of Motion Exercise Library",
+                  title: "Sliding Hamstring Curl"
                 }
               ]
             )
           },
           {
-            id: "d5-pallof-plank",
-            name: "彈力帶帕洛夫抗旋轉推舉 ＋ 側棒式",
-            enName: "Band Pallof Press + Side Plank",
-            equipment: "45kg 彈力帶（門框腰際固定）＋ 瑜珈墊",
-            targetMuscles: ["腹斜肌", "腹橫肌 360° 環狀張力", "臀中肌"],
+            id: "d5-calf-raise",
+            name: "單腳站姿負重提踵（底部防彈跳停 2 秒｜週五第 2 練）",
+            enName: "Single-Leg Standing Dumbbell Calf Raise",
+            equipment: "25kg 可調式啞鈴 × 1 ＋ 穩固墊高物（厚墊／槓片／階梯）",
+            targetMuscles: ["腓腸肌", "比目魚肌（足踝穩定基底）"],
             sets: 3,
-            reps: "10–12 次 ＋ 側棒 25 秒 / 側",
+            reps: "12–16 / 側",
+            rir: "0–1",
+            restSeconds: 60,
+            tempo: "2-2-X-1",
+            whyHighROI:
+              "小腿肌耐勞且恢復極快，科學實證「每週 2 練（合計 6 組）」成長幅度遠勝每週 1 練！底部死停 2 秒徹底關掉阿基里斯腱回彈，同時強化足底推進力與週六拳擊步法彈性。",
+            davidMiaoBreathing:
+              "一手輕扶牆壁或健身椅維持平衡，同側手拿啞鈴；有煞車下放吸氣並於最低拉伸點完整數滿 2 秒；吐氣發力由「大腳趾球」主導垂直向上墊至最高點（避免腳踝往外側翻成鐮刀腳）。",
+            setupAndExecution: [
+              "前腳掌踩穩階梯邊緣或穩固墊高物，腳跟完全懸空。",
+              "膝蓋近乎伸直（微彎 5° 防鎖死），控制 1.5–2.5 秒下放腳跟至最低點充分拉長小腿與足底，**底部停滿 2 秒**徹底消除肌腱反彈。",
+              "吐氣果斷向上墊腳至最高點停 1 秒，確保發力線通過大拇趾與二拇趾球。"
+            ],
+            commonMistakes: [
+              "錯誤：像彈簧一樣快速上下彈跳 → 修正：強制每下底部數滿「一秒、兩秒」再起。",
+              "錯誤：腳踝外翻 → 修正：刻意把發力重心壓向大腳趾球。"
+            ],
+            loadAdjustment:
+              "與週三提踵共用重量進度！從徒手或 6–10kg 開始，3×16 都能底部停滿 2 秒再加 2kg。",
+            videos: makeVideos(
+              "小腿 足踝 提踵",
+              "男生小腿太細 如何練粗",
+              "Jeff Nippard calf raise stretch pause",
+              "搜尋「金剛熊說康復 小腿訓練」",
+              [
+                {
+                  id: "B6ZE47o-vyA",
+                  label: "🐻 金剛熊：男生小腿太細如何練粗",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "男生小腿太細，如何練粗？這個問題之前也困惑了阿諾德·施瓦辛格很長一段時間"
+                },
+                {
+                  id: "-Nnwk8lcXZE",
+                  label: "🐻 金剛熊：小腿與足背屈暴漲 30°",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "深蹲下不去腳踝總卡死？練腿前先搞小腿，足背屈暴漲30度！"
+                },
+                {
+                  id: "-qsRtp_PbVM",
+                  label: "🏆 全球高觀看：科學練大小腿",
+                  author: "Jeff Nippard",
+                  title: "How To FORCE YOUR CALVES To Grow With Smarter Training Methods"
+                }
+              ]
+            )
+          },
+          {
+            id: "d5-core-antirot",
+            name: "免門框 3D 抗旋轉核心：McGill 鳥狗式／高平板啞鈴拖拉 ＋ 側棒式",
+            enName: "No-Anchor 3D Anti-Rotation Core: Bird-Dog / Plank DB Pull-Through + Side Plank",
+            equipment: "瑜珈墊 ＋ 6kg 可調式啞鈴 × 1（進階用，完全免門框）",
+            targetMuscles: ["腹斜肌（抗旋轉＋抗側屈）", "腹橫肌 360° 環狀剛性", "臀中肌與多裂肌"],
+            sets: 3,
+            reps: "8–10 次/側 ＋ 側棒 25–35 秒/側",
             rir: "1–2",
             restSeconds: 60,
             tempo: "2-2-1-0",
             whyHighROI:
-              "把核心從前後穩定擴展到「抗旋轉＋抗側屈」3D 立體保護，大幅降低日常扭腰閃腰風險與改善高低肩、骨盆側傾。",
+              "100% 免門框取代原本帕洛夫抗旋轉！結合全球護腰權威 Stuart McGill Big 3 的鳥狗式＋側棒式（進階升級為高平板慢速啞鈴橫向拖拉），在單張瑜珈墊上就能完整建構 3D 立體脊椎保護罩，同時直接強化週六拳擊旋轉核心穩定！",
             davidMiaoBreathing:
-              "【帕洛夫推舉】雙腳踩實、膝微屈、吐氣把肋骨關進腹腔；吸氣雙手握彈力帶靠胸前，慢吐氣同時將雙手往前推出去抵住帶子的側拉旋轉力（停住 2 秒完整吐氣不憋氣，感受整圈腰腹像鐵桶一樣收緊），吸氣收回。",
+              "【鳥狗式／高平板啞鈴拖拉】：全程把下肋骨收在骨盆正上方、像背部放了一杯水不可晃動！吸氣準備、慢吐氣時伸展對側手腳（或單手慢拖啞鈴穿過胸下），停頓 2 秒感受整圈腰腹像鐵桶收緊不歪盆。【側棒式】：鼻吸口吐保持耳肩髖踝一直線，嚴禁憋氣。",
             setupAndExecution: [
-              "彈力帶固定在約肚臍高度，側身站立往外走幾步建立適度側面張力，雙手抱住彈力帶於胸骨前。",
-              "吐氣前推手臂至完全伸直並停住 2 秒（軀幹像石雕一樣絲毫不可被彈力帶拉偏），重複 10–12 下。",
-              "接著直接躺上瑜珈墊做同側手肘支撐「側棒式」25 秒（維持耳肩髖踝一直線，鼻吸口吐不斷氣），再換另一側。"
+              "【動作 A｜基礎版：McGill 鳥狗式】：四足跪姿雙手在肩下、膝在髖下，吐氣收緊腹壁，緩慢將右手前伸握拳＋左腳往後蹬直（腳跟向後推、絕不抬太高折腰！），頂點握拳憋核心停 2 秒，收回不碰地再做，每側 8–10 下。",
+              "【動作 A｜進階版：高平板啞鈴橫向拖拉】：高平板撐姿雙腳略寬於肩防翻轉，一隻 6kg 啞鈴放於左手外側；右手穿過身體下方將啞鈴慢速拖到右側再換手，**關鍵：骨盆像釘在天花板上絲毫不左右搖晃**，每側 8–10 下。",
+              "【動作 B｜McGill 側棒式】：接續同側手肘撐地做側棒式 25–35 秒（手肘對齊肩膀、髖部前推呈一直線），兩側都完成算 1 組，共 3 組。"
             ],
             commonMistakes: [
-              "錯誤：推手時身體歪向彈力帶方向或聳肩 → 修正：走近半步減輕張力，先保品質。",
-              "錯誤：側棒式臀部往後翹或往下垂 → 修正：收緊臀部把髖部往前推平。"
+              "錯誤：鳥狗式把後腳踢太高導致腰椎塌陷，或啞鈴拖拉時屁股跟著大幅左右翻轉 → 修正：後腳只蹬到與背水平；平板拖拉雙腳站寬一點並放慢速度。",
+              "錯誤：側棒式臀部往後翹或往下垂 → 修正：夾緊臀肌把髖部往前推平。"
             ],
             loadAdjustment:
-              "帕洛夫以「完全抗旋轉不偏斜＋順暢呼吸」為準；穩做 3×12 後可將側棒式延長至 35–40 秒或採用雙腳前後離地抬上腳版本。",
+              "前 2 週先用「McGill 鳥狗式（頂點停 2 秒）＋側棒式 25 秒」建立零代償抗旋轉控制；輕鬆達標後，將動作 A 升級為「高平板 6kg 啞鈴橫向拖拉」，側棒式逐步拉長至 40 秒。",
             videos: makeVideos(
-              "骨盆歪斜 高低肩 呼吸",
-              "帕洛夫 側棒式 核心 呼吸",
-              "Squat University pallof press McGill side plank",
-              "搜尋「金剛熊說康復 肋骨外翻 核心」",
+              "骨盆歪斜 核心 呼吸",
+              "核心力線 鳥狗式 側棒式",
+              "Squat University McGill Big 3 plank dumbbell pull through",
+              "搜尋「金剛熊說康復 核心力線」與「Squat University McGill Big 3」",
               [
                 {
-                  id: "y1fOBVtANdM",
-                  label: "動作 A：彈力帶帕洛夫推舉",
-                  author: "TurnFit",
-                  title: "How to do a Standing Banded Pallof Press"
+                  id: "3J1UW-DU0u4",
+                  label: "🐻 金剛熊：核心力線收緊",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "別再死磕卷腹了！壓住大腳趾輕鬆解決肋骨外翻"
+                },
+                {
+                  id: "2_e4I-brfqs",
+                  label: "🏆 全球高觀看：最強 3 大核心動作",
+                  author: "Squat University",
+                  title: "The 3 Best Core Exercises [Do These Every Day]"
                 },
                 {
                   id: "C89EKtI8a3o",
-                  label: "動作 B：McGill 側棒式",
+                  label: "🏆 護腰權威：McGill Big 3 標準示範",
                   author: "Squat University",
                   title: "The McGill Big 3 (HOW TO DO IT CORRECTLY)"
                 },
                 {
-                  id: "3J1UW-DU0u4",
-                  label: "金剛熊：核心力線收緊",
-                  author: "David Miao | 金剛熊說康復",
-                  title: "別再死磕卷腹了！壓住大腳趾輕鬆解決肋骨外翻"
+                  id: "Zko5x2SoQmo",
+                  label: "🏆 進階示範：高平板啞鈴橫向拖拉",
+                  author: "Functional Bodybuilding",
+                  title: "Plank DB Pull Through"
                 }
               ]
             )
           }
         ],
         cooldown: {
-          title: "腿日 B 降壓收操（5 分鐘）",
-          detail:
-            "仰臥抱單膝轉體拉伸臀部各 30 秒 ＋ 嬰兒式深吸慢吐 8 次，徹底鬆開後側鏈與腰椎；準備迎接週六趣味拳擊日。"
+          title: "腿日 B 降壓排酸收操（5 分鐘）",
+          duration: "5 分鐘",
+          detail: "週一～五 5 天連練圓滿收尾！徹底放鬆臀肌、膕繩肌、小腿與下背，迎接週六高趣味爆發拳擊日。",
+          items: [
+            { name: "仰臥抱單膝轉體臀部伸展", duration: "各側 35 秒", seconds: 35, cue: "仰躺將一腿屈膝跨過對側，雙肩貼地配合慢吐氣深層放鬆臀大肌與梨狀肌。" },
+            { name: "仰臥毛巾輔助膕繩肌伸展", duration: "各側 30 秒", seconds: 30, cue: "毛巾或彈力帶套腳底溫和抬腿伸展大腿後側，膝蓋可微彎 5° 防拉扯坐骨神經。" },
+            { name: "扶牆小腿伸展", duration: "各側 25 秒", seconds: 25, cue: "放鬆週五第 2 練提踵後的小腿肌群。" },
+            { name: "寬膝嬰兒式慢吐氣重置", duration: "6 次循環（約 90 秒）", seconds: 90, cue: "鼻吸 4 秒同步放開骨盆底肌、嘴慢吐 6–8 秒釋放整週下背與神經張力。" }
+          ],
+          linkSexualHealth: false
         }
       },
 
@@ -2441,6 +2764,7 @@
         ],
         prepRoutine: [
           {
+            stepTag: "Step 1｜旋轉鏈解鎖",
             name: "胸椎旋轉解鎖 ＋ 足底三點抓地暖身",
             duration: "2.5 分鐘",
             tools: "瑜珈墊（雙腳赤足或薄襪）",
@@ -2454,13 +2778,13 @@
               [
                 {
                   id: "ubdPUivHVpI",
-                  label: "金剛熊：胸椎旋轉測試",
+                  label: "🐻 金剛熊：胸椎旋轉測試",
                   author: "David Miao | 金剛熊說康復",
                   title: "干貨測試：一招看懂你的胸椎到底能不能轉得動！"
                 },
                 {
                   id: "6DP1OIGy8_w",
-                  label: "Squat Univ：足底三點抓地",
+                  label: "🏆 Squat Univ：足底三點抓地",
                   author: "Squat University",
                   title: "AMAZING Squat Tip (Tripod Foot)"
                 }
@@ -2468,28 +2792,29 @@
             )
           },
           {
-            name: "彈力帶肩袖外旋 ＋ 空拳握拳沉肩確認",
+            stepTag: "Step 2｜護肩護肘確認",
+            name: "彈力帶肩袖外旋 ＋ 空拳握拳沉肩試打",
             duration: "2.5 分鐘",
-            tools: "輕阻力彈力帶（選配）",
+            tools: "45kg 彈力帶（免門框手持）",
             detail:
-              "做 15 下輕彈力帶肩外旋與前鋸肌前推暖開肩關節；接著擺出拳擊警戒架（雙拳輕護腮旁、雙肩下沉），試打 10 下慢速 1-2 直拳確認拳面平直、手肘微彎煞車不彈響。",
+              "做 15 下輕阻力彈力帶肩外旋與前鋸肌前推暖開肩關節；接著擺出拳擊警戒架（雙拳輕護腮旁、雙肩下沉），試打 10 下慢速 1-2 直拳確認拳面平直、手肘微彎留 5–10° 煞車不彈響。",
             videos: makeVideos(
               "握拳 肩袖",
               "握拳關鍵 肩袖外旋",
-              "boxing shoulder warmup shadowboxing",
+              "boxing shoulder warmup rotator cuff",
               "搜尋「金剛熊說康復 握拳關鍵」",
               [
                 {
-                  id: "7DqYesMRkzU",
-                  label: "彈力帶肩袖暖身示範",
-                  author: "Proformance Sports Rehab",
-                  title: "Shoulder External Rotation with Band"
-                },
-                {
                   id: "xrzgUDNf9YY",
-                  label: "金剛熊：正確握拳要領",
+                  label: "🐻 金剛熊：正確握拳要領",
                   author: "David Miao | 金剛熊說康復",
                   title: "握拳關鍵？你做對了嗎？"
+                },
+                {
+                  id: "-NA8lUy5_Qc",
+                  label: "🏆 肩袖強化旗艦暖身",
+                  author: "Jeremy Ethier",
+                  title: "The Best Rotator Cuff Strengthening Routine (BULLETPROOF YOUR SHOULDERS)"
                 }
               ]
             )
@@ -2595,9 +2920,15 @@
           }
         ],
         cooldown: {
-          title: "週六拳擊後最佳整合收操｜10 分鐘髖骨盆專項 ＋ 10 分鐘滾筒全身釋放",
-          detail:
-            "趁拳擊後全身體溫與血流量最高的黃金窗口，立刻轉至「呼吸與性功能專區」完成每週第 3 次【10 分鐘髖骨盆彈性與血流整合（骨盆時鐘臀橋＋青蛙式＋半跪髖屈肌）】，再用按摩滾筒與花生球放鬆胸椎、闊背與臀腿 10 分鐘，幫週一～五連練徹底排酸。"
+          title: "週六拳擊後黃金排酸整合｜10 分鐘髖骨盆專項 ＋ 10 分鐘滾筒全身釋放",
+          duration: "20 分鐘",
+          detail: "趁拳擊後全身體溫與血流量最高的黃金窗口，立刻完成每週第 3 次「10 分鐘髖骨盆彈性活化」再用滾筒／花生球徹底排酸。",
+          items: [
+            { name: "每週第 3 次：10 分鐘髖骨盆彈性活化", duration: "10 分鐘", seconds: 600, cue: "點擊下方按鈕進入專區，依序完成骨盆時鐘臀橋＋青蛙式開髖＋半跪髖屈肌伸展。" },
+            { name: "花生球胸椎 ＋ 滾筒闊背肌釋放", duration: "4 分鐘", seconds: 240, cue: "卸除週一～五上肢推拉與週六出拳累積的胸背筋膜張力。" },
+            { name: "滾筒股四頭 ＋ 單球臀中肌＋小腿放鬆", duration: "6 分鐘", seconds: 360, cue: "慢速滾壓配合長吐氣，讓週日休息日進入深度恢復狀態。" }
+          ],
+          linkSexualHealth: true
         }
       }
     ],
@@ -2648,16 +2979,28 @@
               "搜尋「金剛熊說康復 盆底肌 呼吸」",
               [
                 {
+                  id: "J087EbCaAws",
+                  label: "🐻 金剛熊：呼吸訓練與盆底肌",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "呼吸訓練與盆底肌"
+                },
+                {
                   id: "GRXxc0MMOJM",
-                  label: "金剛熊：盆底肌上提動作",
+                  label: "🐻 金剛熊：盆底肌上提動作",
                   author: "David Miao | 金剛熊說康復",
                   title: "上提盆底肌，就只需要一個訓練動作！"
                 },
                 {
-                  id: "AnvRX080sR4",
-                  label: "動作示範：90-90 活塞呼吸",
-                  author: "Athletic Edge Physical Therapy",
-                  title: "90/90 Wall Breathing"
+                  id: "aU86wIpmgz0",
+                  label: "🏆 中文高觀看：物理治療師呼吸基本功",
+                  author: "啾c物理治療師",
+                  title: "所有運動的基礎！呼吸法如何穩定核心、改善腰痛，治療師教你呼吸基本功"
+                },
+                {
+                  id: "EXr2mM-diEI",
+                  label: "🏆 全球高觀看：一招改善肋骨外翻呼吸",
+                  author: "Conor Harris",
+                  title: "Fix Rib Flare In 1 Exercise (fast results)"
                 }
               ]
             )
@@ -2681,16 +3024,22 @@
               "搜尋「金剛熊說康復 盆底肌 彈性」",
               [
                 {
-                  id: "3ja3BkxJpVk",
-                  label: "動作示範：男性盆底舒張呼吸",
-                  author: "Freedom Physical Therapy Services",
-                  title: "Male Pelvic Tip Diaphragmatic Breathing"
-                },
-                {
                   id: "YCNOLKrWNqU",
-                  label: "金剛熊：為何不能盲目提肛",
+                  label: "🐻 金剛熊：為何不能盲目提肛",
                   author: "David Miao | 金剛熊說康復",
                   title: "天天提肛越練越鬆？盲目練凱格爾，小心漏尿又下垂！"
+                },
+                {
+                  id: "iGnr6CNakvc",
+                  label: "🐻 金剛熊：90% 的人都在錯誤呼吸？",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "90%的人都在錯誤呼吸？"
+                },
+                {
+                  id: "J087EbCaAws",
+                  label: "🐻 金剛熊：呼吸訓練與盆底肌",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "呼吸訓練與盆底肌"
                 }
               ]
             )
@@ -2715,13 +3064,19 @@
               [
                 {
                   id: "YCNOLKrWNqU",
-                  label: "金剛熊：凱格爾雙向彈性",
+                  label: "🐻 金剛熊：凱格爾雙向彈性",
                   author: "David Miao | 金剛熊說康復",
                   title: "天天提肛越練越鬆？盲目練凱格爾，小心漏尿又下垂！"
                 },
                 {
+                  id: "llfAgrJxUf8",
+                  label: "🏆 全球高觀看：男性凱格爾教學",
+                  author: "WORKOUT",
+                  title: "Kegel Exercises For Men (Pelvic Floor Exercises)"
+                },
+                {
                   id: "vRquyq3WmNQ",
-                  label: "醫學示範：男性凱格爾教學",
+                  label: "🏆 醫學示範：新加坡中央醫院男性凱格爾",
                   author: "Singapore General Hospital",
                   title: "Pelvic Floor Exercises For Men"
                 }
@@ -2753,16 +3108,22 @@
               "搜尋「金剛熊說康復 骨盆前傾」",
               [
                 {
-                  id: "PFgNFer6jms",
-                  label: "動作示範：骨盆時鐘聯動",
-                  author: "Rebekah JoAnn Guerra",
-                  title: "The pelvic clock exercise targets the abdominal and pelvic floor muscles"
+                  id: "16RklZAgGmc",
+                  label: "🐻 金剛熊：改善骨盆前傾調整",
+                  author: "David Miao | 金剛熊說康復",
+                  title: "有骨盆前傾的朋友，可以試一下這個動作"
                 },
                 {
                   id: "PAQcY5AAaN0",
-                  label: "金剛熊：臀部發力整合",
+                  label: "🐻 金剛熊：臀部發力整合",
                   author: "David Miao | 金剛熊說康復",
                   title: "一分鐘教你把臀部上方練得飽滿"
+                },
+                {
+                  id: "rsxKcJVTtUw",
+                  label: "🏆 全球高觀看：McGill 博士喚醒臀肌",
+                  author: "Jeremy Ethier",
+                  title: "How To Awaken Your Glutes (DO THESE EVERYDAY!) ft. Dr. Stuart McGill"
                 }
               ]
             )
@@ -2785,16 +3146,16 @@
               "搜尋「金剛熊說康復 骨盆前傾」",
               [
                 {
-                  id: "t9jyodoAmq4",
-                  label: "動作示範：青蛙式開髖微晃",
-                  author: "Resilient Strength and Conditioning",
-                  title: "Hip Mobility - Frog Stretch w/ Rocking"
-                },
-                {
                   id: "16RklZAgGmc",
-                  label: "金剛熊：骨盆前傾調整",
+                  label: "🐻 金剛熊：骨盆前傾調整",
                   author: "David Miao | 金剛熊說康復",
                   title: "有骨盆前傾的朋友，可以試一下這個動作"
+                },
+                {
+                  id: "jj2AAH6jbHk",
+                  label: "🏆 全球高觀看：12 分鐘開髖活動度",
+                  author: "Tom Merrick",
+                  title: "12 Minute Hip Mobility Routine (FOLLOW ALONG)"
                 }
               ]
             )
@@ -2817,16 +3178,16 @@
               "搜尋「金剛熊說康復 骨盆前傾」",
               [
                 {
-                  id: "SDsjnuCf90U",
-                  label: "動作示範：骨盆後傾伸展",
-                  author: "Pursuit Physical Therapy",
-                  title: "Hip flexor stretching with post pelvic tilt"
-                },
-                {
                   id: "16RklZAgGmc",
-                  label: "金剛熊：改善骨盆前傾",
+                  label: "🐻 金剛熊：改善骨盆前傾",
                   author: "David Miao | 金剛熊說康復",
                   title: "有骨盆前傾的朋友，可以試一下這個動作"
+                },
+                {
+                  id: "2NZMaI-HeNU",
+                  label: "🏆 全球最高觀看：每日 10 分鐘改善骨盆前傾",
+                  author: "Jeremy Ethier",
+                  title: "Fix \"Anterior Pelvic Tilt\" in 10 Minutes/Day (Daily Exercise Routine)"
                 }
               ]
             )

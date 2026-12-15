@@ -6,6 +6,7 @@
     logs: "workout_logs_v1",
     customVideos: "custom_videos_v1",
     dailyChecks: "daily_habit_checks_v1",
+    setProgress: "set_progress_v1",
     activeTab: "active_tab_v1",
     activeDay: "active_day_v1",
     activeSchedule: "active_schedule_v1",
@@ -396,6 +397,36 @@
     return null;
   }
 
+  function getTodayProgress() {
+    const today = todayStr();
+    const raw = loadJson(LS_KEYS.setProgress, { date: today, sets: {}, prepDone: {} });
+    if (!raw || raw.date !== today) {
+      return { date: today, sets: {}, prepDone: {} };
+    }
+    return {
+      date: today,
+      sets: raw.sets && typeof raw.sets === "object" ? raw.sets : {},
+      prepDone: raw.prepDone && typeof raw.prepDone === "object" ? raw.prepDone : {}
+    };
+  }
+
+  function saveTodayProgress(prog) {
+    saveJson(LS_KEYS.setProgress, prog);
+  }
+
+  function getLatestLogForExercise(exId) {
+    const logs = loadJson(LS_KEYS.logs, []);
+    return logs.find((l) => l.exerciseId === exId) || null;
+  }
+
+  function getTodayScheduleItem() {
+    const jsDay = new Date().getDay();
+    return (
+      DATA.meta.weeklySplitOverview.find((item) => item.jsDay === jsDay) ||
+      DATA.meta.weeklySplitOverview[0]
+    );
+  }
+
   // Analyze whether logged workout qualifies for load progression
   function evaluateProgression(entry) {
     if (!entry.qualityPass) {
@@ -484,19 +515,79 @@
   }
 
   // ---------------- TAB 1: OVERVIEW ----------------
+  function renderTodayDashboard() {
+    const dash = document.getElementById("today-dashboard");
+    if (!dash) return;
+    const item = getTodayScheduleItem();
+    const isRest = item.code === "REST";
+    const isBoxing = item.code === "BOXING";
+    const today = todayStr();
+    const checksData = loadJson(LS_KEYS.dailyChecks, { date: today, checked: {} });
+    const drills = (DATA.sexualHealthAndBreathing && DATA.sexualHealthAndBreathing.dailyRoutine && DATA.sexualHealthAndBreathing.dailyRoutine.drills) || [];
+    const doneBreathing = checksData.date === today
+      ? drills.filter((d) => Boolean(checksData.checked[d.id])).length
+      : 0;
+    const scheduleHint = isRest
+      ? "週日完全恢復：安排 20–25 分鐘 Zone 2 快走 ＋ 睡前 5 分鐘 90-90 呼吸。"
+      : isBoxing
+        ? "週六白天（10:00–17:30）：15 分鐘拳擊 HIIT → 10 分鐘髖骨盆活化 → 10 分鐘滾筒釋放。"
+        : "平日方案 A：18:15 輕碳水充能 → 19:15 準時開練 → 20:30 溫水澡 → 20:50 正餐。";
+
+    dash.innerHTML = `
+      <div class="today-dash-main">
+        <div class="today-dash-eyebrow">
+          <span class="pill ${isRest ? "pill-amber" : isBoxing ? "pill-rose" : "pill-emerald"}" style="margin-bottom:0;">
+            📅 今日任務 · ${escapeHtml(item.day)}（${escapeHtml(item.code)}）
+          </span>
+          <span class="stat-chip">⏱ ${escapeHtml(item.duration)}</span>
+          <span class="stat-chip">🌬️ 睡前呼吸 ${doneBreathing}/${drills.length}</span>
+        </div>
+        <h2 class="today-dash-title">${escapeHtml(item.label)}</h2>
+        <p class="today-dash-sub">${escapeHtml(scheduleHint)}｜✨ ${escapeHtml(item.extra)}</p>
+      </div>
+      <div class="today-dash-actions">
+        ${
+          !isRest && item.dayId
+            ? `<button type="button" class="btn btn-primary" id="btn-today-start" data-day-id="${escapeHtml(item.dayId)}">🚀 直接開練今日課表</button>`
+            : `<button type="button" class="btn btn-primary" id="btn-today-rest-sh">🌬️ 進入呼吸與恢復專區</button>`
+        }
+        <button type="button" class="btn btn-secondary" id="btn-today-sh">睡前 5m 呼吸</button>
+      </div>
+    `;
+
+    const startBtn = dash.querySelector("#btn-today-start");
+    if (startBtn) {
+      startBtn.addEventListener("click", () => {
+        switchTab("program", { scrollTop: true });
+        renderDayDetail(startBtn.dataset.dayId);
+      });
+    }
+    const restShBtn = dash.querySelector("#btn-today-rest-sh");
+    if (restShBtn) {
+      restShBtn.addEventListener("click", () => switchTab("sexual-health", { scrollTop: true }));
+    }
+    const shBtn = dash.querySelector("#btn-today-sh");
+    if (shBtn) {
+      shBtn.addEventListener("click", () => switchTab("sexual-health", { scrollTop: true }));
+    }
+  }
+
   function renderOverview() {
+    renderTodayDashboard();
+    const todayJsDay = new Date().getDay();
     const weeklyGrid = document.getElementById("weekly-overview-grid");
     weeklyGrid.innerHTML = DATA.meta.weeklySplitOverview
       .map((item) => {
         const isRest = item.code === "REST";
         const isBoxing = item.code === "BOXING";
+        const isToday = item.jsDay === todayJsDay;
         const dayIndex = DATA.days.findIndex((d) => d.code === item.code);
         return `
-          <div class="week-day-card ${!isRest ? "clickable" : ""}" ${
+          <div class="week-day-card ${!isRest ? "clickable" : ""} ${isToday ? "is-today" : ""}" ${
           !isRest && dayIndex >= 0 ? `data-jump-day="${escapeHtml(DATA.days[dayIndex].id)}"` : ""
         }>
             <div class="week-day-top">
-              <span class="week-day-name">${escapeHtml(item.day)}</span>
+              <span class="week-day-name">${escapeHtml(item.day)} ${isToday ? '<span class="today-tag">今日</span>' : ""}</span>
               <span class="week-code ${isRest ? "rest" : isBoxing ? "boxing" : ""}">${escapeHtml(item.code)}</span>
             </div>
             <div class="week-label">${escapeHtml(item.label)}</div>
@@ -508,7 +599,7 @@
 
     weeklyGrid.querySelectorAll("[data-jump-day]").forEach((el) => {
       el.addEventListener("click", () => {
-        switchTab("program");
+        switchTab("program", { scrollTop: true });
         renderDayDetail(el.dataset.jumpDay);
       });
     });
@@ -862,132 +953,227 @@
 
   function renderDayDetail(dayId) {
     stopBoxingTimer();
-    const activeId = dayId || loadJson(LS_KEYS.activeDay, DATA.days[0].id);
+    const todayItem = getTodayScheduleItem();
+    const defaultDayId = (todayItem && todayItem.dayId) || DATA.days[0].id;
+    const activeId = dayId || loadJson(LS_KEYS.activeDay, defaultDayId);
     saveJson(LS_KEYS.activeDay, activeId);
     renderDayTabs(activeId);
 
     const day = DATA.days.find((d) => d.id === activeId) || DATA.days[0];
     const container = document.getElementById("day-detail-container");
+    const progress = getTodayProgress();
+    const prepCollapsed = Boolean(progress.prepDone[day.id]);
+
+    function countDaySets(prog) {
+      let total = 0;
+      let done = 0;
+      day.exercises.forEach((ex) => {
+        const n = Math.max(1, Number(ex.sets) || 1);
+        total += n;
+        const arr = Array.isArray(prog.sets[ex.id]) ? prog.sets[ex.id] : [];
+        for (let i = 0; i < n; i++) {
+          if (arr[i]) done++;
+        }
+      });
+      return { done, total };
+    }
+
+    const dayStats = countDaySets(progress);
+    const cd = day.cooldown || {};
+    const cdItems = Array.isArray(cd.items) ? cd.items : [];
 
     container.innerHTML = `
       <div class="card day-summary-card">
-        <div class="pill ${day.code === "BOXING" ? "pill-rose" : "pill-sky"}">${escapeHtml(day.recommendedDay)} · 預估 ${escapeHtml(day.estimatedMinutes)} 分鐘</div>
-        <h2 style="margin: 4px 0;">${escapeHtml(day.title)}</h2>
-        <p style="color: var(--text-muted); margin: 4px 0;">${escapeHtml(day.subtitle)}</p>
+        <div class="day-summary-top">
+          <div>
+            <div class="pill ${day.code === "BOXING" ? "pill-rose" : "pill-sky"}">${escapeHtml(day.recommendedDay)} · 預估 ${escapeHtml(day.estimatedMinutes)} 分鐘</div>
+            <h2 style="margin: 4px 0;">${escapeHtml(day.title)}</h2>
+            <p style="color: var(--text-muted); margin: 4px 0;">${escapeHtml(day.subtitle)}</p>
+          </div>
+          <div class="day-progress-pill" id="day-sets-counter">
+            ✅ 今日完成 <strong id="day-sets-done">${dayStats.done}</strong> / ${dayStats.total} 組
+          </div>
+        </div>
         <div class="day-meta-row">
           ${day.focusMuscles.map((m) => `<span class="stat-chip">${escapeHtml(m)}</span>`).join("")}
         </div>
       </div>
 
-      ${buildBoxingExtrasHtml(day)}
-
-      <h3 class="section-title">階段 1｜金剛熊康復熱身與神經啟動</h3>
-      <div class="prep-grid">
-        ${day.prepRoutine
-          .map(
-            (pr, pidx) => `
-          <div class="prep-card">
-            <h4>${escapeHtml(pr.name)}</h4>
-            <div class="prep-meta">⏱ ${escapeHtml(pr.duration)} · 器材：${escapeHtml(pr.tools)}</div>
-            <p style="font-size: 0.9rem; margin: 0 0 8px;">${escapeHtml(pr.detail)}</p>
-            ${buildEmbedSectionHtml(`${day.id}-prep-${pidx}`, pr.name, pr.videos, {
-              eager: true,
-              collapsible: true,
-              defaultOpen: false,
-              allowCustom: false
-            })}
-          </div>
-        `
-          )
-          .join("")}
+      <div class="stage-nav-bar" aria-label="訓練三階段快速導覽">
+        <div class="stage-pills">
+          <button type="button" class="stage-pill-btn ${prepCollapsed ? "done" : ""}" id="stage-pill-prep" data-scroll-target="stage-prep">
+            ${prepCollapsed ? "✅" : "①"} 訓前開機
+          </button>
+          <button type="button" class="stage-pill-btn" data-scroll-target="stage-main">② 主訓練（${day.exercises.length} 動）</button>
+          <button type="button" class="stage-pill-btn" data-scroll-target="stage-cooldown">③ 訓後收操</button>
+        </div>
+        <div class="stage-bar-actions">
+          <button type="button" class="btn btn-sm btn-secondary" id="btn-reset-day-sets">重置今日勾選</button>
+        </div>
       </div>
 
-      <h3 class="section-title">階段 2｜主訓練高 CP 值動作（展開即直接內嵌 YT 播放器，支援倍速慢放與全螢幕）</h3>
+      ${buildBoxingExtrasHtml(day)}
+
+      <section id="stage-prep" class="prep-section ${prepCollapsed ? "collapsed" : ""}">
+        <div class="prep-section-header">
+          <h3 class="section-title">階段 1｜高效 RAMP × 金剛熊訓前開機</h3>
+          <button type="button" class="btn btn-sm ${prepCollapsed ? "btn-secondary" : "btn-primary"}" id="btn-toggle-prep">
+            ${prepCollapsed ? "▶ 展開訓前開機" : "✅ 熱身完成・收合"}
+          </button>
+        </div>
+        <div class="prep-grid">
+          ${day.prepRoutine
+            .map(
+              (pr, pidx) => `
+            <div class="prep-card">
+              ${pr.stepTag ? `<div class="prep-step-tag">${escapeHtml(pr.stepTag)}</div>` : ""}
+              <h4>${escapeHtml(pr.name)}</h4>
+              <div class="prep-meta">⏱ ${escapeHtml(pr.duration)} · 器材：${escapeHtml(pr.tools)}</div>
+              <p style="font-size: 0.9rem; margin: 0 0 8px;">${escapeHtml(pr.detail)}</p>
+              ${buildEmbedSectionHtml(`${day.id}-prep-${pidx}`, pr.name, pr.videos, {
+                eager: true,
+                collapsible: true,
+                defaultOpen: false,
+                allowCustom: false
+              })}
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      </section>
+
+      <h3 class="section-title" id="stage-main">階段 2｜主訓練動作（點組數豆自動計時）</h3>
       <div class="exercises-stack">
         ${day.exercises
           .map((ex, idx) => {
+            const setCount = Math.max(1, Number(ex.sets) || 1);
+            const checkedArr = Array.isArray(progress.sets[ex.id]) ? progress.sets[ex.id] : [];
+            let doneCount = 0;
+            for (let i = 0; i < setCount; i++) {
+              if (checkedArr[i]) doneCount++;
+            }
+            const allDone = doneCount >= setCount;
+            const lastLog = getLatestLogForExercise(ex.id);
+            const lastAdv = lastLog ? evaluateProgression(lastLog) : null;
+            const lastLogHtml = lastLog
+              ? `<div class="last-log-badge ${lastAdv && lastAdv.cls === "up" ? "up" : ""}">
+                  📌 上次（${escapeHtml(lastLog.date)}）：${escapeHtml(lastLog.weight)} × ${escapeHtml(lastLog.reps)}（RIR ${escapeHtml(lastLog.rir)}）${
+                  lastAdv && lastAdv.cls === "up" ? " · 🚀 可加重" : ""
+                }
+                </div>`
+              : "";
+
             return `
-          <article class="exercise-card ${idx === 0 ? "open" : ""}" data-ex-id="${escapeHtml(ex.id)}">
+          <article class="exercise-card ${idx === 0 ? "open" : ""} ${allDone ? "all-sets-done" : ""}" data-ex-id="${escapeHtml(ex.id)}" data-sets="${setCount}" data-rest="${escapeHtml(ex.restSeconds)}">
             <div class="exercise-header">
               <div class="ex-title-wrap">
-                <h3>${idx + 1}. ${escapeHtml(ex.name)}</h3>
+                <h3>
+                  <span>${idx + 1}. ${escapeHtml(ex.name)}</span>
+                  <span class="ex-done-badge" style="display:${allDone ? "inline-block" : "none"};">✅ 完成</span>
+                </h3>
                 <div class="ex-en">${escapeHtml(ex.enName)} · ${escapeHtml(ex.equipment)}</div>
+                ${lastLogHtml}
               </div>
               <div class="ex-badges">
                 <span class="stat-chip highlight">${escapeHtml(ex.sets)} 組 × ${escapeHtml(ex.reps)}</span>
+                <span class="stat-chip ex-progress-chip">${doneCount}/${setCount} 組</span>
                 <span class="stat-chip">RIR ${escapeHtml(ex.rir)}</span>
-                <span class="stat-chip" title="格式：離心(約1.5–2.5秒有煞車)-底部停頓(不彈跳)-向心(X=爆發意圖)-頂峰停頓">節奏 ${escapeHtml(ex.tempo)}</span>
+                <span class="stat-chip" title="格式：離心(1.5–2.5秒有煞車)-底部停頓(不彈跳)-向心(X=爆發意圖)-頂峰停頓">節奏 ${escapeHtml(ex.tempo)}</span>
                 <button type="button" class="btn btn-sm btn-secondary btn-set-timer" data-rest="${escapeHtml(ex.restSeconds)}">⏱ 休 ${escapeHtml(ex.restSeconds)}s</button>
+                <span class="ex-chevron" aria-hidden="true">▼</span>
               </div>
             </div>
 
             <div class="exercise-body">
-              <div class="ex-meta-strip">
-                <span><strong>目標肌群：</strong>${escapeHtml(ex.targetMuscles.join("、"))}</span>
-                <span><strong>為什麼選這個動作：</strong>${escapeHtml(ex.whyHighROI)}</span>
-              </div>
-
-              <div class="callout-breath">
-                <strong>🌬️ David Miao（金剛熊）呼吸與腹內壓細節：</strong>
-                <span>${escapeHtml(ex.davidMiaoBreathing)}</span>
-              </div>
-
-              <div class="detail-two-col">
-                <div class="detail-block">
-                  <h4>📐 動作設定與標準執行細節</h4>
-                  <ol class="clean-ul">
-                    ${ex.setupAndExecution.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}
-                  </ol>
-                </div>
-                <div style="display: flex; flex-direction: column; gap: 12px;">
-                  <div class="detail-block warn">
-                    <h4>🚫 常見代償錯誤與現場修正</h4>
-                    <ul class="clean-ul">
-                      ${ex.commonMistakes.map((m) => `<li>${escapeHtml(m)}</li>`).join("")}
-                    </ul>
-                  </div>
-                  <div class="detail-block load">
-                    <h4>⚖️ 負荷調整與雙重漸進指南</h4>
-                    <p style="margin: 0; font-size: 0.9rem;">${escapeHtml(ex.loadAdjustment)}</p>
-                  </div>
+              <div class="set-tracker-bar">
+                <span class="set-tracker-label">🎯 組數打卡（點選即自動啟動 ${escapeHtml(ex.restSeconds)} 秒休息計時）：</span>
+                <div class="set-pills-row">
+                  ${Array.from({ length: setCount }, (_, sIdx) => {
+                    const isChk = Boolean(checkedArr[sIdx]);
+                    return `<button type="button" class="set-pill-btn ${isChk ? "checked" : ""}" data-ex-id="${escapeHtml(ex.id)}" data-set-idx="${sIdx}" data-rest="${escapeHtml(ex.restSeconds)}">${isChk ? "✓ " : ""}S${sIdx + 1}</button>`;
+                  }).join("")}
                 </div>
               </div>
 
-              ${buildEmbedSectionHtml(ex.id, ex.name, ex.videos, {
-                eager: idx === 0,
-                collapsible: false,
-                allowCustom: true
-              })}
+              <div class="ex-split-grid">
+                <div class="ex-col-primary">
+                  <div class="callout-breath">
+                    <strong>🌬️ David Miao（金剛熊）呼吸與腹內壓細節：</strong>
+                    <span>${escapeHtml(ex.davidMiaoBreathing)}</span>
+                  </div>
 
-              <div class="inline-quick-log">
-                <h4>📝 快速記錄這組訓練（即時檢驗是否該加重）</h4>
-                <div class="inline-log-grid">
-                  <div>
-                    <input type="text" class="ql-weight" placeholder="重量（例：16kg 或 徒手）" />
-                  </div>
-                  <div>
-                    <input type="text" class="ql-reps" placeholder="次數/回合（例：12,11,10）" />
-                  </div>
-                  <div>
-                    <select class="ql-rir">
-                      <option value="0">0 RIR</option>
-                      <option value="1" selected>1 RIR</option>
-                      <option value="2">2 RIR</option>
-                      <option value="3">3+ RIR</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label style="display:flex;align-items:center;gap:6px;font-size:0.82rem;cursor:pointer;">
-                      <input type="checkbox" class="ql-quality" checked /> 呼吸對位滿分
-                    </label>
-                  </div>
-                  <div>
-                    <button type="button" class="btn btn-sm btn-primary btn-quick-save" data-day-code="${escapeHtml(
-                      day.code
-                    )}" data-ex-id="${escapeHtml(ex.id)}" data-ex-name="${escapeHtml(ex.name)}">存入日誌</button>
+                  ${buildEmbedSectionHtml(ex.id, ex.name, ex.videos, {
+                    eager: idx === 0,
+                    collapsible: false,
+                    allowCustom: true
+                  })}
+
+                  <div class="inline-quick-log">
+                    <h4>📝 快速記錄這組訓練（即時檢驗是否該加重）</h4>
+                    <div class="inline-log-grid">
+                      <div>
+                        <input type="text" class="ql-weight" value="${lastLog ? escapeHtml(lastLog.weight) : ""}" placeholder="重量（例：16kg 或 徒手）" />
+                      </div>
+                      <div>
+                        <input type="text" class="ql-reps" placeholder="次數/回合（例：12,11,10）" />
+                      </div>
+                      <div>
+                        <select class="ql-rir">
+                          <option value="0">0 RIR</option>
+                          <option value="1" selected>1 RIR</option>
+                          <option value="2">2 RIR</option>
+                          <option value="3">3+ RIR</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label style="display:flex;align-items:center;gap:6px;font-size:0.82rem;cursor:pointer;">
+                          <input type="checkbox" class="ql-quality" checked /> 呼吸對位滿分
+                        </label>
+                      </div>
+                      <div>
+                        <button type="button" class="btn btn-sm btn-primary btn-quick-save" data-day-code="${escapeHtml(
+                          day.code
+                        )}" data-ex-id="${escapeHtml(ex.id)}" data-ex-name="${escapeHtml(ex.name)}">存入日誌</button>
+                      </div>
+                    </div>
+                    <div class="ql-feedback" style="margin-top:6px;font-size:0.84rem;"></div>
                   </div>
                 </div>
-                <div class="ql-feedback" style="margin-top:6px;font-size:0.84rem;"></div>
+
+                <div class="ex-col-details">
+                  <div class="ex-mobile-tabs">
+                    <button type="button" class="ex-mtab-btn active" data-pane="steps">📐 執行步驟 & 避錯</button>
+                    <button type="button" class="ex-mtab-btn" data-pane="load">⚖️ 肌群 & 漸進加重</button>
+                  </div>
+
+                  <div class="ex-detail-pane" data-pane="steps">
+                    <div class="detail-block">
+                      <h4>📐 動作設定與標準執行細節</h4>
+                      <ol class="clean-ul">
+                        ${ex.setupAndExecution.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}
+                      </ol>
+                    </div>
+                    <div class="detail-block warn">
+                      <h4>🚫 常見代償錯誤與現場修正</h4>
+                      <ul class="clean-ul">
+                        ${ex.commonMistakes.map((m) => `<li>${escapeHtml(m)}</li>`).join("")}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div class="ex-detail-pane mobile-hidden" data-pane="load">
+                    <div class="detail-block">
+                      <h4>🎯 目標肌群與高 CP 值選題原因</h4>
+                      <p style="margin: 0 0 6px; font-size: 0.88rem;"><strong>目標肌群：</strong>${escapeHtml(ex.targetMuscles.join("、"))}</p>
+                      <p style="margin: 0; font-size: 0.88rem; color: var(--text-muted);">${escapeHtml(ex.whyHighROI)}</p>
+                    </div>
+                    <div class="detail-block load">
+                      <h4>⚖️ 負荷調整與雙重漸進指南</h4>
+                      <p style="margin: 0; font-size: 0.9rem;">${escapeHtml(ex.loadAdjustment)}</p>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </article>
@@ -996,19 +1182,160 @@
           .join("")}
       </div>
 
-      <div class="card" style="margin-top: 18px; border-left: 4px solid var(--sky);">
-        <h4 style="margin: 0 0 4px;">階段 3｜${escapeHtml(day.cooldown.title)}</h4>
-        <p style="margin: 0; color: var(--text-muted);">${escapeHtml(day.cooldown.detail)}</p>
-      </div>
+      <section id="stage-cooldown" class="card cooldown-card">
+        <div class="cooldown-header">
+          <h3>階段 3｜${escapeHtml(cd.title || "訓後降壓收操")}</h3>
+          ${cd.duration ? `<span class="pill pill-sky" style="margin-bottom:0;">⏱ ${escapeHtml(cd.duration)}</span>` : ""}
+        </div>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">${escapeHtml(cd.detail || "")}</p>
+        ${
+          cdItems.length
+            ? `<div class="cooldown-list">
+                ${cdItems
+                  .map(
+                    (it, cIdx) => `
+                  <div class="cooldown-item">
+                    <div class="cooldown-item-text">
+                      <div class="cooldown-item-title">${cIdx + 1}. ${escapeHtml(it.name)}（${escapeHtml(it.duration)}）</div>
+                      <div class="cooldown-item-cue">${escapeHtml(it.cue)}</div>
+                    </div>
+                    ${
+                      it.seconds
+                        ? `<button type="button" class="btn btn-sm btn-secondary btn-set-timer" data-rest="${escapeHtml(it.seconds)}">⏱ 計時 ${escapeHtml(
+                            it.seconds >= 60 ? Math.round(it.seconds / 60) + "m" : it.seconds + "s"
+                          )}</button>`
+                        : ""
+                    }
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>`
+            : ""
+        }
+        ${
+          cd.linkSexualHealth
+            ? `<div class="cooldown-sh-cta">
+                <span style="font-size:0.88rem;color:var(--emerald);font-weight:700;">🔥 本日為每週 3 次髖骨盆專項日，趁體溫最高立即銜接效果最好！</span>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-jump-weekly-sh">前往 10 分鐘髖骨盆專項 →</button>
+              </div>`
+            : ""
+        }
+      </section>
     `;
 
-    // Bind events inside day detail
+    // Stage smooth scroll buttons
+    container.querySelectorAll("[data-scroll-target]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const el = document.getElementById(btn.dataset.scrollTarget);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    // Collapsible Warm-up toggle
+    const prepToggleBtn = container.querySelector("#btn-toggle-prep");
+    const prepSection = container.querySelector("#stage-prep");
+    const stagePillPrep = container.querySelector("#stage-pill-prep");
+    if (prepToggleBtn && prepSection) {
+      prepToggleBtn.addEventListener("click", () => {
+        const nowCollapsed = prepSection.classList.toggle("collapsed");
+        prepToggleBtn.textContent = nowCollapsed ? "▶ 展開訓前開機" : "✅ 熱身完成・收合";
+        prepToggleBtn.classList.toggle("btn-primary", !nowCollapsed);
+        prepToggleBtn.classList.toggle("btn-secondary", nowCollapsed);
+        if (stagePillPrep) {
+          stagePillPrep.classList.toggle("done", nowCollapsed);
+          stagePillPrep.textContent = (nowCollapsed ? "✅" : "①") + " 訓前開機";
+        }
+        const prog = getTodayProgress();
+        prog.prepDone[day.id] = nowCollapsed;
+        saveTodayProgress(prog);
+      });
+    }
+
+    // Reset today's checked sets for this day
+    const resetDayBtn = container.querySelector("#btn-reset-day-sets");
+    if (resetDayBtn) {
+      resetDayBtn.addEventListener("click", () => {
+        const prog = getTodayProgress();
+        day.exercises.forEach((ex) => {
+          delete prog.sets[ex.id];
+        });
+        delete prog.prepDone[day.id];
+        saveTodayProgress(prog);
+        renderDayDetail(day.id);
+      });
+    }
+
+    // Jump straight to 10-min Hip/Pelvic section on Tue/Thu/Sat
+    const jumpShBtn = container.querySelector("#btn-jump-weekly-sh");
+    if (jumpShBtn) {
+      jumpShBtn.addEventListener("click", () => {
+        switchTab("sexual-health");
+        setTimeout(() => {
+          const target = document.getElementById("sh-weekly-title");
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 60);
+      });
+    }
+
+    // Exercise accordion toggle
     container.querySelectorAll(".exercise-header").forEach((hdr) => {
       hdr.addEventListener("click", (e) => {
         if (e.target.closest(".btn-set-timer")) return;
         const card = hdr.closest(".exercise-card");
         const isOpen = card.classList.toggle("open");
         if (isOpen) hydrateIframes(card);
+      });
+    });
+
+    // Interactive Set Tracker pills (auto-starts rest timer when checking ON)
+    container.querySelectorAll(".set-pill-btn").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        const exId = pill.dataset.exId;
+        const sIdx = Number(pill.dataset.setIdx);
+        const restSec = Number(pill.dataset.rest) || 90;
+        const card = pill.closest(".exercise-card");
+        const setCount = Number(card.dataset.sets) || 1;
+        const prog = getTodayProgress();
+        if (!Array.isArray(prog.sets[exId])) prog.sets[exId] = [];
+        const nextChecked = !Boolean(prog.sets[exId][sIdx]);
+        prog.sets[exId][sIdx] = nextChecked;
+        saveTodayProgress(prog);
+
+        pill.classList.toggle("checked", nextChecked);
+        pill.textContent = (nextChecked ? "✓ " : "") + "S" + (sIdx + 1);
+
+        let exDone = 0;
+        for (let i = 0; i < setCount; i++) {
+          if (prog.sets[exId][i]) exDone++;
+        }
+        const chip = card.querySelector(".ex-progress-chip");
+        if (chip) chip.textContent = `${exDone}/${setCount} 組`;
+        const doneBadge = card.querySelector(".ex-done-badge");
+        const isAll = exDone >= setCount;
+        card.classList.toggle("all-sets-done", isAll);
+        if (doneBadge) doneBadge.style.display = isAll ? "inline-block" : "none";
+
+        const updated = countDaySets(prog);
+        const doneEl = document.getElementById("day-sets-done");
+        if (doneEl) doneEl.textContent = String(updated.done);
+
+        if (nextChecked && restSec >= 15) {
+          setAndStartRestTimer(restSec);
+        }
+      });
+    });
+
+    // Mobile detail mini-tabs inside each exercise card
+    container.querySelectorAll(".ex-mtab-btn").forEach((mbtn) => {
+      mbtn.addEventListener("click", () => {
+        const col = mbtn.closest(".ex-col-details");
+        if (!col) return;
+        const pane = mbtn.dataset.pane;
+        col.querySelectorAll(".ex-mtab-btn").forEach((b) => b.classList.toggle("active", b === mbtn));
+        col.querySelectorAll(".ex-detail-pane").forEach((p) => {
+          p.classList.toggle("mobile-hidden", p.dataset.pane !== pane);
+        });
       });
     });
 
@@ -1214,6 +1541,7 @@
         if (data.date !== today) data = { date: today, checked: {} };
         data.checked[chk.dataset.drillId] = chk.checked;
         saveJson(LS_KEYS.dailyChecks, data);
+        renderTodayDashboard();
       });
     });
 
