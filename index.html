@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="居家PPLUL" />
-  <meta name="description" content="David Miao 康復核心 × 實證科學 5 日居家 PPLUL 課表、爆發拳擊 HIIT、睡前 90-90 呼吸與訓練日誌" />
+  <meta name="description" content="David Miao 康復核心 × 實證科學 5 日居家 PPLUL 課表、爆發拳擊 HIIT、睡前 90-90 呼吸、獨立躺床護眼與訓練日誌" />
   <title>金剛熊康復 × 實證科學 5日居家 PPLUL 訓練系統</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icons/favicon.svg" />
@@ -36,6 +36,7 @@
       <button class="nav-tab" data-tab="schedule">19:00 作息與飲食</button>
       <button class="nav-tab" data-tab="program">PPLUL 與拳擊課表</button>
       <button class="nav-tab" data-tab="sexual-health">呼吸與性功能專區</button>
+      <button class="nav-tab" data-tab="eye-care">睡前護眼專區</button>
       <button class="nav-tab" data-tab="equipment">器材與滾筒放鬆</button>
       <button class="nav-tab" data-tab="logs">訓練紀錄與進階分析</button>
       <button class="nav-tab" data-tab="agent">我的健身 Agent 指南</button>
@@ -72,6 +73,7 @@
             <button class="btn btn-primary" data-goto-tab="program">直接查看課表</button>
             <button class="btn btn-secondary" data-goto-tab="schedule">19:00 最佳作息</button>
             <button class="btn btn-secondary" data-goto-tab="sexual-health">睡前 5 分鐘呼吸與性功能</button>
+            <button class="btn btn-secondary" data-goto-tab="eye-care">👁️ 睡前躺床護眼</button>
           </div>
         </div>
 
@@ -81,7 +83,8 @@
             <li><span>訓練頻率</span><strong>週一～五 5 日 PPLUL ＋ 週六爆發拳擊 HIIT</strong></li>
             <li><span>熱身／收操</span><strong>6–8m RAMP 開機 ＋ 55m 主訓 ＋ 4–5m 收操</strong></li>
             <li><span>下班黃金開練</span><strong>平日 19:15–20:30（推薦方案 A）</strong></li>
-            <li><span>每日必做專項</span><strong>睡前 5 分鐘 90-90 呼吸 ＋ 盆底肌彈性</strong></li>
+            <li><span>每日獨立呼吸</span><strong>睡前 5 分鐘 90-90 呼吸 ＋ 盆底肌彈性</strong></li>
+            <li><span>每日獨立護眼</span><strong>睡前躺床 6–12m（700 度零壓眼球方案）</strong></li>
             <li><span>每週專項強化</span><strong>週二/四/六 10 分鐘髖骨盆 ＋ 週日 Zone 2</strong></li>
           </ul>
         </div>
@@ -173,6 +176,72 @@
 
       <div class="card warning-card">
         <p id="sh-medical-note"></p>
+      </div>
+    </section>
+
+    <!-- TAB 4.5: INDEPENDENT BEDTIME EYE CARE -->
+    <section id="tab-eye-care" class="tab-panel">
+      <div class="card intro-banner eye-intro-banner">
+        <div class="pill pill-sky" id="eye-badge"></div>
+        <h2 id="eye-title"></h2>
+        <p id="eye-overview"></p>
+        <div id="eye-streak-bar" class="eye-streak-bar"></div>
+      </div>
+
+      <h2 class="section-title">700 度高度近視・四大不可妥協防護鐵則</h2>
+      <div id="eye-profile-rules" class="eye-rules-grid"></div>
+
+      <h2 class="section-title">選擇今晚施作模式（獨立施作・可隨時切換）</h2>
+      <div id="eye-mode-tabs" class="subtab-bar"></div>
+      <div id="eye-mode-summary" class="card eye-mode-summary"></div>
+
+      <!-- Eyes-Closed Audio-Guided Bedtime Timer -->
+      <div id="eye-guided-card" class="card eye-guided-card">
+        <div class="eye-guided-top">
+          <div>
+            <span class="pill pill-emerald" id="eye-timer-phase-pill" style="margin-bottom: 4px;">準備就緒</span>
+            <h3 id="eye-timer-step-title" style="margin: 4px 0 4px;">閉眼柔音引導計時器</h3>
+            <p id="eye-timer-cue" class="eye-timer-cue">按下「開始引導」後即可將手機朝下放床邊，全程閉眼跟著柔音切換位置與節奏（螢幕自動防休眠）。</p>
+          </div>
+          <div class="eye-clock-box">
+            <div class="eye-clock-label" id="eye-clock-sub">目前步驟</div>
+            <div class="eye-clock-display" id="eye-clock-display">01:10</div>
+            <div class="eye-clock-progress" id="eye-clock-progress">步驟 1 / 4</div>
+          </div>
+        </div>
+        <div id="eye-subcue-banner" class="eye-subcue-banner" style="display: none;"></div>
+        <div id="eye-step-pills" class="eye-step-pills"></div>
+        <div class="eye-guided-controls">
+          <button type="button" class="btn btn-primary" id="btn-eye-start">▶ 開始閉眼引導</button>
+          <button type="button" class="btn btn-secondary" id="btn-eye-next">⏭ 下一步</button>
+          <button type="button" class="btn btn-secondary" id="btn-eye-reset">↺ 重設流程</button>
+          <button type="button" class="btn btn-sm btn-secondary" id="btn-eye-mute">🔔 柔音提示：開</button>
+        </div>
+      </div>
+
+      <div class="sh-section-header">
+        <h2 class="section-title" id="eye-steps-heading">逐步動作細節與獨立打卡</h2>
+        <span class="pill pill-emerald" id="eye-steps-meta"></span>
+      </div>
+      <div id="eye-steps-list" class="drills-list"></div>
+
+      <!-- Collapsible USB Mask Buying Checklist -->
+      <div class="card eye-buying-card">
+        <div class="eye-buying-header">
+          <div>
+            <div class="pill pill-amber" style="margin-bottom: 6px;">🛒 採購避雷清單（可逐項勾選儲存）</div>
+            <h3 style="margin: 0;">選購「40–42°C 中空 USB 恆溫眼罩」5 大硬指標</h3>
+          </div>
+          <button type="button" class="btn btn-sm btn-secondary" id="btn-toggle-buying">展開選購清單 ▼</button>
+        </div>
+        <div id="eye-buying-body" class="eye-buying-body hidden"></div>
+      </div>
+
+      <h2 class="section-title">白天上游防線 × 夜間零壓睡姿（讓護眼效果翻倍）</h2>
+      <div id="eye-upstream-grid" class="rules-grid"></div>
+
+      <div class="card warning-card">
+        <p id="eye-medical-note"></p>
       </div>
     </section>
 
@@ -337,6 +406,10 @@
     <button type="button" class="bottom-nav-btn" data-tab="sexual-health">
       <span class="bn-icon" aria-hidden="true">🌬️</span>
       <span class="bn-label">呼吸</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-tab="eye-care">
+      <span class="bn-icon" aria-hidden="true">👁️</span>
+      <span class="bn-label">護眼</span>
     </button>
     <button type="button" class="bottom-nav-btn" data-tab="logs">
       <span class="bn-icon" aria-hidden="true">📝</span>

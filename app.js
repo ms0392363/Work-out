@@ -6,6 +6,7 @@
     logs: "workout_logs_v1",
     customVideos: "custom_videos_v1",
     dailyChecks: "daily_habit_checks_v1",
+    eyeCareState: "eye_care_state_v1",
     setProgress: "set_progress_v1",
     activeTab: "active_tab_v1",
     activeDay: "active_day_v1",
@@ -42,7 +43,7 @@
   let wakeLockSentinel = null;
 
   function isAnyTimerRunning() {
-    return Boolean(restRunning || boxingState.running || pacerState.running);
+    return Boolean(restRunning || boxingState.running || pacerState.running || eyeTimerState.running);
   }
 
   function updateWakeLockBadge(active) {
@@ -479,6 +480,10 @@
     document.querySelectorAll(".tab-panel").forEach((panel) => {
       panel.classList.toggle("active", panel.id === "tab-" + tabId);
     });
+    const restWidget = document.getElementById("rest-timer-widget");
+    if (restWidget) {
+      restWidget.style.display = tabId === "eye-care" && !restRunning ? "none" : "";
+    }
     saveJson(LS_KEYS.activeTab, tabId);
     if (opts.scrollTop) {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -527,11 +532,16 @@
     const doneBreathing = checksData.date === today
       ? drills.filter((d) => Boolean(checksData.checked[d.id])).length
       : 0;
+    const eyeState = getEyeCareState();
+    const eyeMode = getActiveEyeMode(eyeState.modeId);
+    const eyeSteps = eyeMode ? eyeMode.steps : [];
+    const doneEyeSteps = eyeSteps.filter((s) => Boolean(eyeState.todayChecked[s.id])).length;
+    const isEyeDoneToday = eyeState.completedDates.includes(today);
     const scheduleHint = isRest
-      ? "週日完全恢復：安排 20–25 分鐘 Zone 2 快走 ＋ 睡前 5 分鐘 90-90 呼吸。"
+      ? "週日完全恢復：安排 20–25 分鐘 Zone 2 快走 ＋ 獨立完成睡前呼吸與護眼。"
       : isBoxing
         ? "週六白天（10:00–17:30）：15 分鐘拳擊 HIIT → 10 分鐘髖骨盆活化 → 10 分鐘滾筒釋放。"
-        : "平日方案 A：18:15 輕碳水充能 → 19:15 準時開練 → 20:30 溫水澡 → 20:50 正餐。";
+        : "平日方案 A：18:15 輕碳水充能 → 19:15 準時開練 → 20:35 溫水澡 → 20:55 正餐。";
 
     dash.innerHTML = `
       <div class="today-dash-main">
@@ -541,6 +551,7 @@
           </span>
           <span class="stat-chip">⏱ ${escapeHtml(item.duration)}</span>
           <span class="stat-chip">🌬️ 睡前呼吸 ${doneBreathing}/${drills.length}</span>
+          <span class="stat-chip ${isEyeDoneToday ? "highlight" : ""}">👁️ 睡前護眼 ${isEyeDoneToday ? "✅ 完成" : `${doneEyeSteps}/${eyeSteps.length}`}</span>
         </div>
         <h2 class="today-dash-title">${escapeHtml(item.label)}</h2>
         <p class="today-dash-sub">${escapeHtml(scheduleHint)}｜✨ ${escapeHtml(item.extra)}</p>
@@ -552,6 +563,7 @@
             : `<button type="button" class="btn btn-primary" id="btn-today-rest-sh">🌬️ 進入呼吸與恢復專區</button>`
         }
         <button type="button" class="btn btn-secondary" id="btn-today-sh">睡前 5m 呼吸</button>
+        <button type="button" class="btn btn-secondary" id="btn-today-eye">👁️ 睡前護眼</button>
       </div>
     `;
 
@@ -569,6 +581,10 @@
     const shBtn = dash.querySelector("#btn-today-sh");
     if (shBtn) {
       shBtn.addEventListener("click", () => switchTab("sexual-health", { scrollTop: true }));
+    }
+    const eyeBtn = dash.querySelector("#btn-today-eye");
+    if (eyeBtn) {
+      eyeBtn.addEventListener("click", () => switchTab("eye-care", { scrollTop: true }));
     }
   }
 
@@ -1558,6 +1574,680 @@
     document.getElementById("sh-medical-note").textContent = sh.medicalNote;
   }
 
+  // ---------------- TAB 4.5: INDEPENDENT BEDTIME EYE CARE ----------------
+  let eyeInterval = null;
+  let eyeStepEndMs = 0;
+  let eyeTimerState = {
+    running: false,
+    stepIndex: 0,
+    secLeft: 70,
+    doneAll: false,
+    lastSubIdx: -1,
+    lastBlinkPhaseKey: ""
+  };
+
+  function getEyeCareState() {
+    const today = todayStr();
+    const raw = loadJson(LS_KEYS.eyeCareState, null);
+    const defaultMode = (DATA.eyeCare && DATA.eyeCare.modes && DATA.eyeCare.modes[0] && DATA.eyeCare.modes[0].id) || "hands-only";
+    if (!raw || typeof raw !== "object") {
+      return {
+        modeId: defaultMode,
+        muted: false,
+        todayDate: today,
+        todayChecked: {},
+        completedDates: [],
+        buyingChecked: {}
+      };
+    }
+    const sameDay = raw.todayDate === today;
+    return {
+      modeId: raw.modeId || defaultMode,
+      muted: Boolean(raw.muted),
+      todayDate: today,
+      todayChecked: sameDay && raw.todayChecked && typeof raw.todayChecked === "object" ? raw.todayChecked : {},
+      completedDates: Array.isArray(raw.completedDates) ? raw.completedDates : [],
+      buyingChecked: raw.buyingChecked && typeof raw.buyingChecked === "object" ? raw.buyingChecked : {}
+    };
+  }
+
+  function saveEyeCareState(st) {
+    saveJson(LS_KEYS.eyeCareState, st);
+  }
+
+  function getActiveEyeMode(modeId) {
+    if (!DATA.eyeCare || !Array.isArray(DATA.eyeCare.modes)) return null;
+    return DATA.eyeCare.modes.find((m) => m.id === modeId) || DATA.eyeCare.modes[0];
+  }
+
+  function offsetDateStr(baseDateStr, deltaDays) {
+    const parts = baseDateStr.split("-").map(Number);
+    const d = new Date(parts[0], parts[1] - 1, parts[2]);
+    d.setDate(d.getDate() + deltaDays);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function calcEyeCareStreak(dates) {
+    const set = new Set(Array.isArray(dates) ? dates : []);
+    const today = todayStr();
+    let cursor = set.has(today) ? today : offsetDateStr(today, -1);
+    let streak = 0;
+    while (set.has(cursor)) {
+      streak += 1;
+      cursor = offsetDateStr(cursor, -1);
+    }
+    return streak;
+  }
+
+  function playSoftChime(freq = 432, durationSec = 0.45, volume = 0.085) {
+    const st = getEyeCareState();
+    if (st.muted) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!sharedAudioCtx) {
+        sharedAudioCtx = new Ctx();
+      }
+      if (sharedAudioCtx.state === "suspended") {
+        sharedAudioCtx.resume();
+      }
+      const now = sharedAudioCtx.currentTime;
+      const osc = sharedAudioCtx.createOscillator();
+      const gain = sharedAudioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+      osc.connect(gain);
+      gain.connect(sharedAudioCtx.destination);
+      osc.start(now);
+      osc.stop(now + durationSec + 0.02);
+    } catch (_) {
+      // Ignore audio errors
+    }
+  }
+
+  function playEyeStepChime() {
+    playSoftChime(432, 0.4, 0.09);
+    setTimeout(() => playSoftChime(528, 0.5, 0.085), 220);
+  }
+
+  function playEyeCompleteChord() {
+    playSoftChime(396, 0.55, 0.08);
+    setTimeout(() => playSoftChime(528, 0.6, 0.08), 240);
+    setTimeout(() => playSoftChime(639, 0.75, 0.075), 500);
+  }
+
+  function stopEyeTimer() {
+    if (eyeInterval) {
+      clearInterval(eyeInterval);
+      eyeInterval = null;
+    }
+    eyeTimerState.running = false;
+    eyeStepEndMs = 0;
+    syncWakeLock();
+  }
+
+  function markEyeCareDoneToday(markAllSteps = false) {
+    const st = getEyeCareState();
+    const today = todayStr();
+    if (markAllSteps) {
+      const mode = getActiveEyeMode(st.modeId);
+      if (mode) {
+        mode.steps.forEach((s) => {
+          st.todayChecked[s.id] = true;
+        });
+      }
+    }
+    if (!st.completedDates.includes(today)) {
+      st.completedDates.push(today);
+      st.completedDates.sort();
+    }
+    saveEyeCareState(st);
+    renderEyeCare();
+    renderTodayDashboard();
+  }
+
+  function unmarkEyeCareToday() {
+    const st = getEyeCareState();
+    const today = todayStr();
+    st.todayChecked = {};
+    st.completedDates = st.completedDates.filter((d) => d !== today);
+    saveEyeCareState(st);
+    renderEyeCare();
+    renderTodayDashboard();
+  }
+
+  function loadEyeStepIntoTimer(stepIdx, autoStart = false) {
+    const st = getEyeCareState();
+    const mode = getActiveEyeMode(st.modeId);
+    if (!mode || !mode.steps.length) return;
+    const clampedIdx = Math.max(0, Math.min(stepIdx, mode.steps.length - 1));
+    const step = mode.steps[clampedIdx];
+    stopEyeTimer();
+    eyeTimerState = {
+      running: false,
+      stepIndex: clampedIdx,
+      secLeft: step.seconds,
+      doneAll: false,
+      lastSubIdx: -1,
+      lastBlinkPhaseKey: ""
+    };
+    if (autoStart) {
+      startEyeTimer();
+    } else {
+      updateEyeTimerUI();
+    }
+  }
+
+  function startEyeTimer() {
+    unlockAudio();
+    const st = getEyeCareState();
+    const mode = getActiveEyeMode(st.modeId);
+    if (!mode || !mode.steps.length) return;
+    if (eyeTimerState.doneAll) {
+      eyeTimerState.stepIndex = 0;
+      eyeTimerState.secLeft = mode.steps[0].seconds;
+      eyeTimerState.doneAll = false;
+      eyeTimerState.lastSubIdx = -1;
+      eyeTimerState.lastBlinkPhaseKey = "";
+    }
+    if (eyeTimerState.secLeft <= 0) {
+      eyeTimerState.secLeft = mode.steps[eyeTimerState.stepIndex].seconds;
+    }
+    eyeTimerState.running = true;
+    eyeStepEndMs = Date.now() + eyeTimerState.secLeft * 1000;
+    playSoftChime(432, 0.35, 0.08);
+    if (eyeInterval) clearInterval(eyeInterval);
+    eyeInterval = setInterval(tickEyeTimer, 250);
+    updateEyeTimerUI();
+    syncWakeLock();
+  }
+
+  function advanceEyeStep(fromAutoComplete = false) {
+    const st = getEyeCareState();
+    const mode = getActiveEyeMode(st.modeId);
+    if (!mode || !mode.steps.length) return;
+    const currentStep = mode.steps[eyeTimerState.stepIndex];
+    if (fromAutoComplete && currentStep) {
+      st.todayChecked[currentStep.id] = true;
+      saveEyeCareState(st);
+    }
+
+    if (eyeTimerState.stepIndex + 1 < mode.steps.length) {
+      eyeTimerState.stepIndex += 1;
+      const nextStep = mode.steps[eyeTimerState.stepIndex];
+      eyeTimerState.secLeft = nextStep.seconds;
+      eyeTimerState.doneAll = false;
+      eyeTimerState.lastSubIdx = -1;
+      eyeTimerState.lastBlinkPhaseKey = "";
+      if (eyeTimerState.running) {
+        eyeStepEndMs = Date.now() + nextStep.seconds * 1000;
+        playEyeStepChime();
+      }
+      renderEyeCareStepsAndStreak();
+      renderTodayDashboard();
+      updateEyeTimerUI();
+    } else {
+      stopEyeTimer();
+      eyeTimerState.secLeft = 0;
+      eyeTimerState.doneAll = true;
+      playEyeCompleteChord();
+      markEyeCareDoneToday(true);
+      updateEyeTimerUI();
+    }
+  }
+
+  function tickEyeTimer() {
+    if (!eyeTimerState.running) return;
+    const st = getEyeCareState();
+    const mode = getActiveEyeMode(st.modeId);
+    if (!mode || !mode.steps.length) return;
+    const step = mode.steps[eyeTimerState.stepIndex];
+    if (!step) return;
+
+    const remaining = Math.ceil((eyeStepEndMs - Date.now()) / 1000);
+    eyeTimerState.secLeft = Math.max(0, remaining);
+
+    if (eyeTimerState.secLeft <= 0) {
+      advanceEyeStep(true);
+      return;
+    }
+
+    const elapsed = Math.max(0, step.seconds - eyeTimerState.secLeft);
+
+    // Trigger soft chime on sub-cue shift (e.g. 5 bony orbital points)
+    if (Array.isArray(step.subCues) && step.subCues.length > 0) {
+      let acc = 0;
+      let activeSubIdx = 0;
+      for (let i = 0; i < step.subCues.length; i += 1) {
+        acc += step.subCues[i].sec;
+        if (elapsed < acc) {
+          activeSubIdx = i;
+          break;
+        }
+        activeSubIdx = i;
+      }
+      if (activeSubIdx !== eyeTimerState.lastSubIdx) {
+        if (eyeTimerState.lastSubIdx !== -1) {
+          playSoftChime(432, 0.3, 0.075);
+        }
+        eyeTimerState.lastSubIdx = activeSubIdx;
+      }
+    }
+
+    // Trigger soft chime on Korb/Kim complete blink phases (2s close -> 2s gentle squeeze -> 2s relax)
+    if (step.blinkCycles) {
+      const cycleIdx = Math.min(step.blinkCycles, Math.floor(elapsed / 6) + 1);
+      const secInCycle = elapsed % 6;
+      const phaseCode = secInCycle < 2 ? "close" : secInCycle < 4 ? "squeeze" : "relax";
+      const phaseKey = `${cycleIdx}-${phaseCode}`;
+      if (phaseKey !== eyeTimerState.lastBlinkPhaseKey) {
+        if (eyeTimerState.lastBlinkPhaseKey !== "") {
+          if (phaseCode === "close") playSoftChime(396, 0.25, 0.07);
+          else if (phaseCode === "squeeze") playSoftChime(480, 0.28, 0.075);
+          else playSoftChime(330, 0.28, 0.065);
+        }
+        eyeTimerState.lastBlinkPhaseKey = phaseKey;
+      }
+    }
+
+    updateEyeTimerUI();
+  }
+
+  function updateEyeTimerUI() {
+    const st = getEyeCareState();
+    const mode = getActiveEyeMode(st.modeId);
+    if (!mode || !mode.steps.length) return;
+    if (eyeTimerState.stepIndex >= mode.steps.length) {
+      eyeTimerState.stepIndex = 0;
+      eyeTimerState.secLeft = mode.steps[0].seconds;
+    }
+    const step = mode.steps[eyeTimerState.stepIndex];
+
+    const phasePill = document.getElementById("eye-timer-phase-pill");
+    const titleEl = document.getElementById("eye-timer-step-title");
+    const cueEl = document.getElementById("eye-timer-cue");
+    const clockSub = document.getElementById("eye-clock-sub");
+    const clockDisplay = document.getElementById("eye-clock-display");
+    const progressEl = document.getElementById("eye-clock-progress");
+    const subBanner = document.getElementById("eye-subcue-banner");
+    const pillsWrap = document.getElementById("eye-step-pills");
+    const startBtn = document.getElementById("btn-eye-start");
+    const muteBtn = document.getElementById("btn-eye-mute");
+    if (!phasePill || !clockDisplay) return;
+
+    const mm = String(Math.floor(eyeTimerState.secLeft / 60)).padStart(2, "0");
+    const ss = String(eyeTimerState.secLeft % 60).padStart(2, "0");
+    clockDisplay.textContent = `${mm}:${ss}`;
+    clockDisplay.classList.toggle("running", eyeTimerState.running);
+    progressEl.textContent = `步驟 ${eyeTimerState.stepIndex + 1} / ${mode.steps.length}`;
+    startBtn.textContent = eyeTimerState.running
+      ? "⏸ 暫停引導"
+      : eyeTimerState.doneAll
+        ? "▶ 再跑一次流程"
+        : "▶ 開始閉眼引導";
+    muteBtn.textContent = st.muted ? "🔕 柔音提示：靜音" : "🔔 柔音提示：開";
+
+    if (eyeTimerState.doneAll) {
+      phasePill.textContent = "✅ 今晚護眼完成";
+      titleEl.textContent = "已完成今晚全部護眼步驟，可關燈仰睡";
+      cueEl.textContent = "確認仰睡不壓眼眶、枕高適中不壓頸靜脈，祝您今晚深睡修復！";
+      clockSub.textContent = "完成";
+      subBanner.style.display = "none";
+    } else {
+      phasePill.textContent = eyeTimerState.running ? `進行中 · ${step.phaseTag}` : `待命 · ${step.phaseTag}`;
+      titleEl.textContent = step.name;
+      cueEl.textContent = step.guide;
+      clockSub.textContent = eyeTimerState.running ? "閉眼跟隨中" : "本步時長";
+
+      const elapsed = Math.max(0, step.seconds - eyeTimerState.secLeft);
+      subBanner.classList.remove("blink-squeeze");
+      if (Array.isArray(step.subCues) && step.subCues.length > 0) {
+        let acc = 0;
+        let sub = step.subCues[0];
+        for (let i = 0; i < step.subCues.length; i += 1) {
+          acc += step.subCues[i].sec;
+          if (elapsed < acc) {
+            sub = step.subCues[i];
+            break;
+          }
+          sub = step.subCues[i];
+        }
+        subBanner.style.display = "block";
+        subBanner.innerHTML = `<strong>📍 目前眼眶硬骨定位：${escapeHtml(sub.label)}</strong>${escapeHtml(sub.cue)}`;
+      } else if (step.blinkCycles) {
+        const cycleIdx = Math.min(step.blinkCycles, Math.floor(elapsed / 6) + 1);
+        const secInCycle = elapsed % 6;
+        let phaseLabel = "① 輕柔完全閉眼（確認上下眼瞼密合）";
+        let phaseHint = "維持 2 秒，感受上下眼皮輕輕相接、不留細縫。";
+        if (secInCycle >= 2 && secInCycle < 4) {
+          subBanner.classList.add("blink-squeeze");
+          phaseLabel = "② 溫和微擠閉眼皮（2–3/10 柔力）";
+          phaseHint = "像用眼皮溫柔夾住一張薄衛生紙停 2 秒；額頭與下巴全程完全放鬆不皺眉！";
+        } else if (secInCycle >= 4) {
+          phaseLabel = "③ 放開眼皮自然放鬆";
+          phaseHint = "完全卸掉眼周力道微張或輕鬆閉眼休息 2 秒，準備下一次循環。";
+        }
+        subBanner.style.display = "block";
+        subBanner.innerHTML = `<strong>👁️ 完整眨眼節奏（第 ${cycleIdx} / ${step.blinkCycles} 次）：${phaseLabel}</strong>${phaseHint}`;
+      } else {
+        subBanner.style.display = "none";
+      }
+    }
+
+    if (pillsWrap) {
+      pillsWrap.innerHTML = mode.steps
+        .map((s, idx) => {
+          const isDone = Boolean(st.todayChecked[s.id]);
+          const isActive = !eyeTimerState.doneAll && idx === eyeTimerState.stepIndex;
+          return `
+            <button type="button" class="eye-step-pill ${isActive ? "active" : ""} ${isDone ? "done" : ""}" data-eye-step-idx="${idx}">
+              ${isDone ? "✓ " : `${idx + 1}. `}${escapeHtml(s.phaseTag.split("｜")[1] || s.phaseTag)}
+            </button>
+          `;
+        })
+        .join("");
+
+      pillsWrap.querySelectorAll("[data-eye-step-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          loadEyeStepIntoTimer(Number(btn.dataset.eyeStepIdx), false);
+          renderEyeCareStepsAndStreak();
+        });
+      });
+    }
+
+    document.querySelectorAll(".eye-step-card").forEach((card, idx) => {
+      card.classList.toggle("is-active", !eyeTimerState.doneAll && idx === eyeTimerState.stepIndex);
+    });
+  }
+
+  function renderEyeCareStepsAndStreak() {
+    const ec = DATA.eyeCare;
+    if (!ec) return;
+    const st = getEyeCareState();
+    const mode = getActiveEyeMode(st.modeId);
+    if (!mode) return;
+    const today = todayStr();
+    const isDoneToday = st.completedDates.includes(today);
+    const streak = calcEyeCareStreak(st.completedDates);
+    const doneCount = mode.steps.filter((s) => Boolean(st.todayChecked[s.id])).length;
+
+    const streakBar = document.getElementById("eye-streak-bar");
+    if (streakBar) {
+      streakBar.innerHTML = `
+        <div class="eye-streak-stats">
+          <span class="stat-chip ${isDoneToday ? "highlight" : ""}">
+            ${isDoneToday ? "✅ 今晚護眼已打卡完成" : `⏳ 今晚進度：${doneCount} / ${mode.steps.length} 步`}
+          </span>
+          <span class="stat-chip">🔥 連續 ${streak} 天</span>
+          <span class="stat-chip">📅 累計 ${st.completedDates.length} 晚</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          ${
+            isDoneToday
+              ? `<button type="button" class="btn btn-sm btn-secondary" id="btn-eye-unmark">取消今晚打卡</button>`
+              : `<button type="button" class="btn btn-sm btn-primary" id="btn-eye-quick-done">✅ 一鍵標記今晚護眼完成</button>`
+          }
+        </div>
+      `;
+      const qBtn = streakBar.querySelector("#btn-eye-quick-done");
+      if (qBtn) qBtn.addEventListener("click", () => markEyeCareDoneToday(true));
+      const uBtn = streakBar.querySelector("#btn-eye-unmark");
+      if (uBtn) uBtn.addEventListener("click", () => unmarkEyeCareToday());
+    }
+
+    const metaEl = document.getElementById("eye-steps-meta");
+    if (metaEl) {
+      metaEl.textContent = `${mode.durationText} · 今日已完成 ${doneCount}/${mode.steps.length}`;
+    }
+
+    const listEl = document.getElementById("eye-steps-list");
+    if (listEl) {
+      listEl.innerHTML = mode.steps
+        .map((step, idx) => {
+          const isChecked = Boolean(st.todayChecked[step.id]);
+          const isActive = !eyeTimerState.doneAll && idx === eyeTimerState.stepIndex;
+          const subPointsHtml = Array.isArray(step.subCues)
+            ? `<div class="eye-subpoints-grid">
+                ${step.subCues
+                  .map(
+                    (sc) => `
+                  <div class="eye-subpoint-chip">
+                    <strong>${escapeHtml(sc.label)}</strong>
+                    ${escapeHtml(sc.cue)}
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>`
+            : "";
+          return `
+            <div class="eye-step-card ${isChecked ? "is-done" : ""} ${isActive ? "is-active" : ""}">
+              <div class="drill-top">
+                <div>
+                  <span class="prep-step-tag">${escapeHtml(step.phaseTag)}</span>
+                  <h3 style="margin: 2px 0 4px; font-size: 1.04rem;">${escapeHtml(step.name)}</h3>
+                  <div style="font-size: 0.84rem; color: var(--text-dim);">⏱ ${escapeHtml(step.durationLabel)}</div>
+                </div>
+                <div class="eye-step-actions">
+                  <button type="button" class="btn btn-sm btn-secondary btn-eye-jump-start" data-step-idx="${idx}">⏱ 從這步計時</button>
+                  <label class="drill-check">
+                    <input type="checkbox" class="eye-step-chk" data-step-id="${escapeHtml(step.id)}" ${isChecked ? "checked" : ""} />
+                    <span>已完成</span>
+                  </label>
+                </div>
+              </div>
+              <p style="margin: 8px 0; font-size: 0.92rem; color: var(--text-main);">${escapeHtml(step.guide)}</p>
+              ${subPointsHtml}
+              <div class="eye-safety-box">🛡️ ${escapeHtml(step.safetyNote)}</div>
+              <p class="eye-evidence-line">🔬 實證依據：${escapeHtml(step.evidence)}</p>
+            </div>
+          `;
+        })
+        .join("");
+
+      listEl.querySelectorAll(".btn-eye-jump-start").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          loadEyeStepIntoTimer(Number(btn.dataset.stepIdx), true);
+          const card = document.getElementById("eye-guided-card");
+          if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      });
+
+      listEl.querySelectorAll(".eye-step-chk").forEach((chk) => {
+        chk.addEventListener("change", () => {
+          const cur = getEyeCareState();
+          cur.todayChecked[chk.dataset.stepId] = chk.checked;
+          const activeMode = getActiveEyeMode(cur.modeId);
+          const allChecked = activeMode && activeMode.steps.every((s) => Boolean(cur.todayChecked[s.id]));
+          const d = todayStr();
+          if (allChecked && !cur.completedDates.includes(d)) {
+            cur.completedDates.push(d);
+            cur.completedDates.sort();
+          } else if (!allChecked && !chk.checked) {
+            // Keep manual completion only if not explicitly unchecked from full completion
+            cur.completedDates = cur.completedDates.filter((x) => x !== d);
+          }
+          saveEyeCareState(cur);
+          renderEyeCareStepsAndStreak();
+          updateEyeTimerUI();
+          renderTodayDashboard();
+        });
+      });
+    }
+  }
+
+  function renderEyeCare() {
+    const ec = DATA.eyeCare;
+    if (!ec) return;
+    const st = getEyeCareState();
+    const mode = getActiveEyeMode(st.modeId);
+    if (!mode) return;
+
+    document.getElementById("eye-badge").textContent = ec.badge;
+    document.getElementById("eye-title").textContent = ec.title;
+    document.getElementById("eye-overview").textContent = ec.overview;
+
+    document.getElementById("eye-profile-rules").innerHTML = ec.profileRules
+      .map(
+        (r, i) => `
+      <div class="eye-rule-card ${i < 2 ? "danger" : ""}">
+        <h4><span>${escapeHtml(r.icon)}</span>${escapeHtml(r.title)}</h4>
+        <p>${escapeHtml(r.detail)}</p>
+      </div>
+    `
+      )
+      .join("");
+
+    const modeTabsEl = document.getElementById("eye-mode-tabs");
+    modeTabsEl.innerHTML = ec.modes
+      .map(
+        (m) => `
+      <button type="button" class="subtab-btn ${m.id === mode.id ? "active" : ""}" data-eye-mode="${escapeHtml(m.id)}">
+        ${escapeHtml(m.shortLabel)}
+      </button>
+    `
+      )
+      .join("");
+
+    modeTabsEl.querySelectorAll("[data-eye-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextModeId = btn.dataset.eyeMode;
+        const cur = getEyeCareState();
+        cur.modeId = nextModeId;
+        saveEyeCareState(cur);
+        stopEyeTimer();
+        const nextMode = getActiveEyeMode(nextModeId);
+        eyeTimerState = {
+          running: false,
+          stepIndex: 0,
+          secLeft: nextMode && nextMode.steps[0] ? nextMode.steps[0].seconds : 60,
+          doneAll: false,
+          lastSubIdx: -1,
+          lastBlinkPhaseKey: ""
+        };
+        renderEyeCare();
+        renderTodayDashboard();
+      });
+    });
+
+    document.getElementById("eye-mode-summary").innerHTML = `
+      <div class="pill pill-emerald" style="margin-bottom: 6px;">${escapeHtml(mode.badge)} · ${escapeHtml(mode.durationText)}</div>
+      <h3 style="margin: 0 0 6px;">${escapeHtml(mode.name)}</h3>
+      <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted);">${escapeHtml(mode.summary)}</p>
+    `;
+
+    // Sync initial timer duration if not running and out of bounds
+    if (!eyeTimerState.running && !eyeTimerState.doneAll) {
+      if (eyeTimerState.stepIndex >= mode.steps.length) {
+        eyeTimerState.stepIndex = 0;
+      }
+      const curStep = mode.steps[eyeTimerState.stepIndex];
+      if (curStep && (eyeTimerState.secLeft <= 0 || eyeTimerState.secLeft > curStep.seconds)) {
+        eyeTimerState.secLeft = curStep.seconds;
+      }
+    }
+
+    renderEyeCareStepsAndStreak();
+    updateEyeTimerUI();
+
+    // Buying checklist
+    const buyBody = document.getElementById("eye-buying-body");
+    if (buyBody) {
+      buyBody.innerHTML = ec.buyingChecklist
+        .map((item) => {
+          const checked = Boolean(st.buyingChecked[item.id]);
+          return `
+            <label class="eye-buy-item">
+              <input type="checkbox" class="eye-buy-chk" data-buy-id="${escapeHtml(item.id)}" ${checked ? "checked" : ""} />
+              <div>
+                <strong>${escapeHtml(item.title)}</strong>
+                <span>${escapeHtml(item.detail)}</span>
+              </div>
+            </label>
+          `;
+        })
+        .join("");
+
+      buyBody.querySelectorAll(".eye-buy-chk").forEach((chk) => {
+        chk.addEventListener("change", () => {
+          const cur = getEyeCareState();
+          cur.buyingChecked[chk.dataset.buyId] = chk.checked;
+          saveEyeCareState(cur);
+        });
+      });
+    }
+
+    document.getElementById("eye-upstream-grid").innerHTML = ec.upstreamAndSleep
+      .map(
+        (u) => `
+      <div class="card rule-box">
+        <h4>${escapeHtml(u.title)}</h4>
+        <p>${escapeHtml(u.detail)}</p>
+      </div>
+    `
+      )
+      .join("");
+
+    document.getElementById("eye-medical-note").textContent = ec.medicalNote;
+  }
+
+  function initEyeCareControls() {
+    const startBtn = document.getElementById("btn-eye-start");
+    const nextBtn = document.getElementById("btn-eye-next");
+    const resetBtn = document.getElementById("btn-eye-reset");
+    const muteBtn = document.getElementById("btn-eye-mute");
+    const toggleBuyBtn = document.getElementById("btn-toggle-buying");
+
+    if (startBtn) {
+      startBtn.addEventListener("click", () => {
+        if (eyeTimerState.running) {
+          stopEyeTimer();
+          updateEyeTimerUI();
+        } else {
+          startEyeTimer();
+        }
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        unlockAudio();
+        advanceEyeStep(false);
+      });
+    }
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        loadEyeStepIntoTimer(0, false);
+        renderEyeCareStepsAndStreak();
+      });
+    }
+    if (muteBtn) {
+      muteBtn.addEventListener("click", () => {
+        const cur = getEyeCareState();
+        cur.muted = !cur.muted;
+        saveEyeCareState(cur);
+        if (!cur.muted) {
+          unlockAudio();
+          playSoftChime(432, 0.25, 0.07);
+        }
+        updateEyeTimerUI();
+      });
+    }
+    if (toggleBuyBtn) {
+      toggleBuyBtn.addEventListener("click", () => {
+        const body = document.getElementById("eye-buying-body");
+        if (!body) return;
+        const hidden = body.classList.toggle("hidden");
+        toggleBuyBtn.textContent = hidden ? "展開選購清單 ▼" : "收合選購清單 ▲";
+      });
+    }
+  }
+
   // ---------------- TAB 5: EQUIPMENT & MYOFASCIAL ----------------
   function renderEquipmentAndMyofascial() {
     document.getElementById("equipment-grid").innerHTML = DATA.equipment
@@ -1760,7 +2450,8 @@
         exportedAt: new Date().toISOString(),
         logs: loadJson(LS_KEYS.logs, []),
         customVideos: loadJson(LS_KEYS.customVideos, {}),
-        dailyChecks: loadJson(LS_KEYS.dailyChecks, {})
+        dailyChecks: loadJson(LS_KEYS.dailyChecks, {}),
+        eyeCareState: loadJson(LS_KEYS.eyeCareState, null)
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -1785,8 +2476,13 @@
           if (parsed.dailyChecks && typeof parsed.dailyChecks === "object") {
             saveJson(LS_KEYS.dailyChecks, parsed.dailyChecks);
           }
+          if (parsed.eyeCareState && typeof parsed.eyeCareState === "object") {
+            saveJson(LS_KEYS.eyeCareState, parsed.eyeCareState);
+          }
           renderLogsSection();
           renderDayDetail();
+          renderEyeCare();
+          renderTodayDashboard();
           document.getElementById("copy-feedback").textContent = "✅ 備份匯入成功！";
         } catch (_) {
           alert("JSON 格式無效，無法匯入。");
@@ -2005,6 +2701,7 @@
       if (document.visibilityState === "visible") {
         if (restRunning) tickRestTimer();
         if (boxingState.running) tickBoxingTimer();
+        if (eyeTimerState.running) tickEyeTimer();
         syncWakeLock();
       }
     });
@@ -2092,6 +2789,8 @@
     renderDayDetail();
     initPacer();
     renderSexualHealth();
+    initEyeCareControls();
+    renderEyeCare();
     renderEquipmentAndMyofascial();
     populateLogSelectors();
     initLogsEvents();

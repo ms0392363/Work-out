@@ -1,4 +1,4 @@
-const CACHE_NAME = "pplul-coach-v2";
+const CACHE_NAME = "pplul-coach-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
